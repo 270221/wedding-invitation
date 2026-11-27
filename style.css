@@ -40,9 +40,10 @@ body {
 
 .letter-contents {
   position: absolute;
-  top: 2%;
-  left: 1%;
-  width: 98%;
+  top: 50%;
+  left: 50%;
+  margin-left:-140px;
+  width: 74%;
   text-align: center;
   z-index: 2;
 }
@@ -144,10 +145,7 @@ body {
     align-items: center;
     margin-bottom: 32px;
 }
-.invitation-heart img{
-	width:68px;
-	
-}
+
 /* 초대 문구 */
 .invitation-content h2 {
     margin: 0 0 40px;
@@ -184,7 +182,7 @@ body {
   border-top: 1px solid #EAE5DC; 
   border-bottom: 1px solid #EAE5DC;
   padding: 30px 15px;
-  margin-bottom: 70px;
+  margin-bottom: 50px;
   text-align: left;             
   display: flex;
   flex-direction: column;
@@ -231,36 +229,9 @@ body {
    MARRIED MOTION SECTION
 ===================================== */
 
-.married-motion-section {
-    width: 100%;
-    padding: 15px 0 0;
-    background: #fbfaf7;
-    overflow: hidden;
-    box-sizing: border-box;
-}
-
-.married-motion-stage {
-    position: relative;
-    width: 100%;
-    max-width: none;
-    margin: 0 auto;
-    aspect-ratio: 362 / 254;
-    overflow: visible;
-    box-sizing: border-box;
-}
-
-/* 모든 PNG 공통 */
-.married-motion-stage .motion-item {
-    position: absolute;
-    display: block;
-    width: auto;
-    height: auto;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    will-change: transform, opacity;
-}
-
+.married-motion-section { width:100%; padding:15px 0 0; background:#fbfaf7; overflow:hidden; }
+.married-motion-stage { position:relative; width:100%; max-width:420px; margin:0 auto; aspect-ratio:362 / 254; overflow:visible; }
+.married-motion-stage .motion-item { position:absolute; display:block; width:auto; height:auto; opacity:0; visibility:hidden; pointer-events:none; will-change:transform,opacity; }
 /* 애니메이션 시작 전 완전히 숨김 */
 .married-motion-stage:not(.is-visible) .motion-item {
     opacity: 0 !important;
@@ -272,38 +243,11 @@ body {
    이미지 위치
 ===================================== */
 
-/* WE'RE */
-.motion-were {
-    left: 11%;
-    top: 11%;
-}
-
-/* GETTING */
-.motion-getting {
-    left: 34%;
-    top: 9%;
-}
-
-/* MARRIED */
-.motion-married {
-    right: 8%;
-    top: 10%;
-}
-
-/* 하트 */
-.motion-heart {
-    right: 8%;
-    top: -10px;
-    transform-origin: center;
-}
-
-/* 인물 - 반응형 가운데 정렬 */
-.motion-couple {
-    left: 50%;
-    bottom: 0;
-    transform: translateX(-50%);
-    transform-origin: center bottom;
-}
+.motion-were { left:11%; top:11%; }
+.motion-getting { left:34%; top:9%; }
+.motion-married { right:8%; top:10%; }
+.motion-heart { right:8%; top:-10px; transform-origin:center; }
+.motion-couple { left:50%; bottom:0; transform:translateX(-50%); transform-origin:center bottom; }
 
 /* =====================================
    순차 등장
@@ -333,7 +277,6 @@ body {
 /* COUPLE */
 .married-motion-stage.is-visible .motion-couple {
     animation: coupleStepUp 1s steps(1, end) 1.5s both;
-	width: 290px;
 }
 
 /* =====================================
@@ -1097,13 +1040,6 @@ body {
 /* ========================================================
    [FOOTER] 미니멀 디자이너 시그니처 푸터 (시크 다크 버전)
    ======================================================== */
-.wedding-footer {
-  width: 100%;
-  padding: 60px 24px 80px 24px;
-  background-color: #1A1A1A !important; /* 아예 시크하게 떨어지는 딥 블랙 */
-  text-align: center;
-  border-top: 1px solid #2A2A2A !important;
-}
 
 .footer-inner {
   display: flex;
@@ -1189,57 +1125,21 @@ body {
     );
 }
 
-.wedding-cradit .credit-viewport {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    overflow: hidden;
-}
 
-.wedding-cradit .credit-track {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    width: 73%;
-    padding: 0 0 0 20px;
-    box-sizing: border-box;
-    text-align: left;
-}
 
-.wedding-cradit .credit-line {
-    display: grid;
-    grid-template-columns: 43% 57%;
-    gap: 0;
-    align-items: start;
-    margin-bottom: 24px;
-    font-family: 'Gowun Batang', serif;
-    font-size: 12px;
-    line-height: 1.9;
-    letter-spacing: -0.2px;
-}
-
-.wedding-cradit .credit-label {
-    color: #fff;
-    font-weight: 700;
-}
-
-.wedding-cradit .credit-value {
-    color: rgba(255, 255, 255, 0.92);
-    word-break: keep-all;
-}
 
 /* 마지막 감사 인사 */
 .wedding-cradit .footer-ending-message {
     position: absolute;
     z-index: 2;
     left: 0;
-    bottom: 16%;
-    width:100%;
+    bottom: 60%;
+    width: 100%;
     margin: 0;
     color: #fff;
     font-family: 'Gowun Batang', serif;
-    font-size: 12px;
-    line-height: 2.2;
+    font-size: 13px;
+    line-height: 1.7;
     letter-spacing: -0.3px;
     text-align: center;
     word-break: keep-all;
@@ -1247,24 +1147,19 @@ body {
     visibility: hidden;
     transform: translateY(22px);
     filter: blur(3px);
+    transition: opacity 1s ease, transform 1s ease, filter 1s ease, visibility 0s linear 1s;
+}
+
+/* 스크롤 도달 시 등장 */
+.wedding-cradit .footer-ending-message.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    filter: blur(0);
+    transition: opacity 1s ease, transform 1s ease, filter 1s ease, visibility 0s;
 }
 
 @media (min-width: 768px) {
-    .wedding-cradit {
-        height: 700px;
-        min-height: 700px;
-        background-position: center 55%;
-    }
-
-    .wedding-cradit .credit-track {
-        width: 520px;
-        padding-left: 40px;
-    }
-
-    .wedding-cradit .credit-line {
-        font-size: 13px;
-    }
-
     .wedding-cradit .footer-ending-message {
         left: 40px;
         bottom: 18%;
@@ -1273,21 +1168,8 @@ body {
     }
 }
 
-#el6qNwEcz4O1{
-	position:relative;
-	top:-30px;
-	filter: brightness(0) saturate(100%) invert(82%) sepia(14%) saturate(500%) hue-rotate(326deg) brightness(96%) contrast(90%);
-}
-
-/* 배경 이미지 로딩 전 숨김 */
-.wedding-cradit {
-    background-image: none;
-}
-
-/* 이미지 로딩 완료 후 배경 표시 */
-.wedding-cradit.bg-loaded {
-    background-image: url("image/wedding-footer-img.png");
-}
 
 
 
+
+#el6qNwEcz4O1{position:relative;top:-59px;filter:brightness(0);}
