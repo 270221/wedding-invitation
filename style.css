@@ -276,6 +276,7 @@ body {
 
 /* COUPLE */
 .married-motion-stage.is-visible .motion-couple {
+	width:260px;
     animation: coupleStepUp 1s steps(1, end) 1.5s both;
 }
 
