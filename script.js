@@ -142,107 +142,6 @@ function copyAccount(text, message = "복사되었습니다.") {
 
 
 
-/* ===== Wedding Credits: 화면 진입 시 시작 ===== */
-(function () {
-    const credit = document.querySelector('.wedding-cradit');
-
-    if (!credit) return;
-
-    const track = credit.querySelector('.credit-track');
-    const ending = credit.querySelector('.footer-ending-message');
-
-    if (!track || !ending) return;
-
-    let animation = null;
-    let hasStarted = false;
-
-    // 최초 상태 설정: 아직 애니메이션을 시작하지 않음
-    track.style.opacity = '1';
-    track.style.transform = 'translateY(0)';
-
-    ending.style.animation = 'none';
-    ending.style.opacity = '0';
-    ending.style.visibility = 'hidden';
-    ending.style.transform = 'translateY(22px)';
-    ending.style.filter = 'blur(3px)';
-
-    function startCredits() {
-        if (hasStarted) return;
-
-        hasStarted = true;
-
-        // 폰트 로딩 완료 후 정확한 이동 거리 계산
-        const distance = credit.clientHeight + track.scrollHeight;
-
-        animation = track.animate(
-            [
-                { transform: 'translateY(0)' },
-                { transform: `translateY(-${distance}px)` }
-            ],
-            {
-                duration: 20000,
-                delay: 500,
-                easing: 'linear',
-                fill: 'forwards'
-            }
-        );
-
-        animation.onfinish = function () {
-            ending.style.animation =
-                'weddingEndingReveal 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards';
-        };
-    }
-
-    // 마지막 감사 문구 등장 효과
-    if (!document.getElementById('weddingEndingKeyframes')) {
-        const style = document.createElement('style');
-        style.id = 'weddingEndingKeyframes';
-        style.textContent = `
-            @keyframes weddingEndingReveal {
-                0% {
-                    opacity: 0;
-                    visibility: visible;
-                    transform: translateY(22px);
-                    filter: blur(3px);
-                }
-                65% {
-                    opacity: 0.85;
-                    filter: blur(0);
-                }
-                100% {
-                    opacity: 1;
-                    visibility: visible;
-                    transform: translateY(0);
-                    filter: blur(0);
-                }
-            }
-        `;
-        document.head.appendChild(style);
-    }
-
-    // 크레딧 영역이 실제로 화면에 들어왔을 때만 시작
-    function observeCredits() {
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting && !hasStarted) {
-                    observer.unobserve(credit);
-
-                    if (document.fonts && document.fonts.ready) {
-                        document.fonts.ready.then(startCredits);
-                    } else {
-                        startCredits();
-                    }
-                }
-            });
-        }, {
-            threshold: 0.1
-        });
-
-        observer.observe(credit);
-    }
-
-    observeCredits();
-})();
 
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -270,12 +169,14 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
     }, {
-        threshold: 0.2
+        threshold: 0,
+        rootMargin: "0px 0px -20% 0px"
     });
 
     observer.observe(motionSection);
 
 });
+
 
 
 /* =========================================
@@ -287,18 +188,27 @@ const ENABLE_LIGHTBOX = true;
 
 // 갤러리 사진 목록
 const galleryPhotos = [
-    "image/gallery/01.jpg",
-    "image/gallery/02.jpg",
-    "image/gallery/03.jpg",
-    "image/gallery/04.jpg",
-    "image/gallery/05.jpg",
-    "image/gallery/06.jpg",
-    "image/gallery/07.jpg",
-    "image/gallery/08.jpg",
-    "image/gallery/09.jpg",
-    "image/gallery/10.jpg",
-    "image/gallery/11.jpg",
-    "image/gallery/12.jpg"
+    "image/gallery/01.png",
+    "image/gallery/02.png",
+    "image/gallery/03.png",
+    "image/gallery/04.png",
+    "image/gallery/05.png",
+    "image/gallery/06.png",
+    "image/gallery/07.png",
+    "image/gallery/08.png",
+    "image/gallery/09.png",
+    "image/gallery/10.png",
+    "image/gallery/11.png",
+    "image/gallery/12.png",
+    "image/gallery/13.png",
+    "image/gallery/14.png",
+    "image/gallery/15.png",	
+    "image/gallery/16.png",
+    "image/gallery/17.png",
+    "image/gallery/18.png",		
+    "image/gallery/19.png",
+    "image/gallery/20.png",
+    "image/gallery/21.png"	
 ];
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -478,12 +388,41 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 
+/* =========================================
+   FOOTER ENDING MESSAGE
+   스크롤 도달 시 마지막 감사 인사 등장
+========================================= */
 
-const creditBg = new Image();
+document.addEventListener("DOMContentLoaded", function () {
+    const endingMessage = document.querySelector(".footer-ending-message");
+    if (!endingMessage) return;
 
-creditBg.onload = function () {
-    document.querySelector('.wedding-cradit')
-        ?.classList.add('bg-loaded');
-};
+    const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                endingMessage.classList.add("is-visible");
+                observer.unobserve(endingMessage);
+            }
+        });
+    }, { threshold: 1 });
 
-creditBg.src = "image/wedding-footer-img.png";
+    observer.observe(endingMessage);
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+    const intro = document.getElementById("intro");
+    if (!intro) return;
+
+    function updateIntroBackground() {
+        const rect = intro.getBoundingClientRect();
+        const progress = Math.min(Math.max(-rect.top / intro.offsetHeight, 0), 1);
+        const scale = 1 + progress * 0.06;
+
+        intro.style.setProperty("--intro-bg-scale", scale);
+    }
+
+    window.addEventListener("scroll", updateIntroBackground, { passive: true });
+    window.addEventListener("resize", updateIntroBackground);
+
+    updateIntroBackground();
+});
