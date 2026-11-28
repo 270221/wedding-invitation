@@ -839,7 +839,7 @@ body {
 @media (max-width: 480px) {
 
     .viewer-image-wrap {
-        padding: 60px 35px;
+      padding: 60px 35px 15px 35px;
     }
 
     .viewer-prev {
