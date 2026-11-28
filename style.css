@@ -257,16 +257,19 @@ body {
 /* WE'RE */
 .married-motion-stage.is-visible .motion-were {
     animation: stepUpLeft 1s steps(1, end) 0.1s both;
+	width:65px;
 }
 
 /* GETTING */
 .married-motion-stage.is-visible .motion-getting {
     animation: stepUpRight 1s steps(1, end) 0.45s both;
+	width:92px;
 }
 
 /* MARRIED */
 .married-motion-stage.is-visible .motion-married {
     animation: stepUpLeft 1s steps(1, end) 0.8s both;
+	width:104px;
 }
 /* HEART */
 .married-motion-stage.is-visible .motion-heart {
