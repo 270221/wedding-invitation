@@ -43,7 +43,6 @@ body {
   top: 50%;
   left: 50%;
   transform: translateX(-50%);
-  margin-left:-140px;
   width: 74%;
   text-align: center;
   z-index: 2;
