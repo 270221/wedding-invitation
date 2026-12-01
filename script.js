@@ -224,7 +224,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 /* =========================================
    7. WEDDING GALLERY
-   손가락을 따라 움직이는 부드러운 슬라이드
+   좌우 드래그 시 화면 흔들림 최소화
 ========================================= */
 
 const galleryPhotos = [
@@ -260,7 +260,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const galleryPrev = document.getElementById("galleryPrev");
     const galleryNext = document.getElementById("galleryNext");
 
-    if (!galleryViewport || !galleryGrid) return;
+    if (!galleryViewport || !galleryGrid || galleryPhotos.length === 0) return;
 
     const totalPhotos = galleryPhotos.length;
 
@@ -273,12 +273,15 @@ document.addEventListener("DOMContentLoaded", function () {
     let startX = 0;
     let currentX = 0;
     let startY = 0;
+    let currentY = 0;
 
     let slideWidth = 0;
     let dragDistance = 0;
 
     let pointerId = null;
     let transitionTimer = null;
+
+    let gestureAxis = null;
 
 
     // 사진 요소 생성
@@ -507,14 +510,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
         startX = e.clientX;
         currentX = e.clientX;
+
         startY = e.clientY;
+        currentY = e.clientY;
 
         dragDistance = 0;
+        gestureAxis = null;
 
         slideWidth = galleryViewport.clientWidth;
 
         galleryGrid.classList.add("is-dragging");
-
         galleryViewport.classList.add("is-dragging");
 
         galleryViewport.setPointerCapture(e.pointerId);
@@ -524,6 +529,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // =====================================
     // 손가락을 따라 사진 이동
+    // 좌우 방향이 확인되면 가로 드래그만 처리
     // =====================================
 
     galleryViewport.addEventListener("pointermove", function (e) {
@@ -531,15 +537,30 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!isDragging || e.pointerId !== pointerId) return;
 
         currentX = e.clientX;
+        currentY = e.clientY;
 
         const moveX = currentX - startX;
-        const moveY = e.clientY - startY;
+        const moveY = currentY - startY;
 
-        // 세로 스크롤이 더 큰 경우 드래그 취소
-        if (
-            Math.abs(moveY) > Math.abs(moveX) &&
-            Math.abs(moveY) > 12
-        ) {
+        const absX = Math.abs(moveX);
+        const absY = Math.abs(moveY);
+
+        // 움직임이 충분히 생긴 후 방향 판별
+        if (!gestureAxis) {
+
+            if (absX < 8 && absY < 8) return;
+
+            if (absX > absY) {
+                gestureAxis = "horizontal";
+            } else {
+                gestureAxis = "vertical";
+            }
+        }
+
+
+        // 세로 움직임이면 갤러리 드래그 취소
+        // 브라우저의 기본 세로 스크롤 허용
+        if (gestureAxis === "vertical") {
 
             isDragging = false;
 
@@ -553,20 +574,32 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        dragDistance = moveX;
 
-        // 양 끝에서도 자연스러운 저항감 적용
-        let resistance = 1;
+        // 가로 움직임일 때만 기본 동작 차단
+        if (gestureAxis === "horizontal") {
 
-        if (
-            (slidePosition === 1 && moveX > 0) ||
-            (slidePosition === totalPhotos && moveX < 0)
-        ) {
-            resistance = 0.55;
+            if (e.cancelable) {
+                e.preventDefault();
+            }
+
+            dragDistance = moveX;
+
+            // 양 끝에서도 자연스러운 저항감 적용
+            let resistance = 1;
+
+            if (
+                (slidePosition === 1 && moveX > 0) ||
+                (slidePosition === totalPhotos && moveX < 0)
+            ) {
+                resistance = 0.55;
+            }
+
+            // 세로 방향 이동 없이 X축만 변경
+            setPosition(false, moveX * resistance);
         }
 
-        setPosition(false, moveX * resistance);
-
+    }, {
+        passive: false
     });
 
 
@@ -581,6 +614,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (e && pointerId !== null && e.pointerId !== pointerId) return;
 
         const distance = dragDistance;
+        const axis = gestureAxis;
 
         isDragging = false;
 
@@ -588,6 +622,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
         galleryGrid.classList.remove("is-dragging");
         galleryViewport.classList.remove("is-dragging");
+
+        // 가로 드래그가 아니면 원래 위치 유지
+        if (axis !== "horizontal") {
+
+            setPosition(true);
+
+            dragDistance = 0;
+            gestureAxis = null;
+
+            return;
+        }
 
         const threshold = Math.min(slideWidth * 0.18, 80);
 
@@ -606,6 +651,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         dragDistance = 0;
+        gestureAxis = null;
     }
 
 
