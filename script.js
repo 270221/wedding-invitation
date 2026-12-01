@@ -1,148 +1,194 @@
+
 window.addEventListener('DOMContentLoaded', () => {
-  // 1. 💡 최초 접속 인트로 제어
-  const gifImg = document.getElementById('envelopeGif');
-  if (gifImg) {
-    gifImg.src = "images/intro/envelope_motion.gif?v=" + Date.now();
-  }
-  
-  // 2. 디데이 연산 함수
-  function calculateDDay() {
-    const ddayTarget = document.getElementById('ddayCount');
-    if (!ddayTarget) return;
-    const weddingDate = new Date(2027, 1, 21);
-    const today = new Date();
-    const todayPure = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    const diffTime = weddingDate.getTime() - todayPure.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    if (diffDays > 0) ddayTarget.textContent = `D-${diffDays}`;
-    else if (diffDays === 0) ddayTarget.textContent = "Today";
-    else ddayTarget.textContent = `+${Math.abs(diffDays)}`;
-  }
-  calculateDDay();
 
-  // 3. [중요] 갤러리 모달 및 스와이프 기능
-	const modal = document.getElementById('galleryModal');
-	const modalImg = document.getElementById('modalTargetImg');
-	const modalClose = document.querySelector('.modal-close');
-	const prevBtn = document.getElementById('prevBtn');
-	const nextBtn = document.getElementById('nextBtn');
+    // 1. 최초 접속 인트로 제어
+    const gifImg = document.getElementById('envelopeGif');
 
-	const galleryImages = Array.from(document.querySelectorAll('.img-box img, .slide-item img'));
-	let currentIndex = 0;
-
-	const openModal = (index) => {
-	  currentIndex = index;
-	  modalImg.src = galleryImages[currentIndex].src;
-	  modal.style.display = 'flex';
-	};
-
-	// 버튼 로직 추가
-	const showNext = () => {
-	  currentIndex = (currentIndex + 1) % galleryImages.length;
-	  modalImg.src = galleryImages[currentIndex].src;
-	};
-
-	const showPrev = () => {
-	  currentIndex = (currentIndex - 1 + galleryImages.length) % galleryImages.length;
-	  modalImg.src = galleryImages[currentIndex].src;
-	};
-
-	// 이벤트 리스너 등록
-	galleryImages.forEach((img, index) => {
-	  img.addEventListener('click', () => openModal(index));
-	});
-
-	modalClose.addEventListener('click', () => modal.style.display = 'none');
-	nextBtn.addEventListener('click', (e) => { e.stopPropagation(); showNext(); });
-	prevBtn.addEventListener('click', (e) => { e.stopPropagation(); showPrev(); });
-
-	// 배경 클릭 시 닫기
-	modal.addEventListener('click', (e) => { 
-	  if (e.target === modal || e.target.classList.contains('modal-zoom-container')) {
-		modal.style.display = 'none'; 
-	  }
-	});
-
-  // 4. Baby 섹션 애니메이션 관리
-  const babySection = document.getElementById('baby');
-  if (babySection) {
-    const coupleContainer = babySection.querySelector('.couple-container');
-    const jonghwaTxt = babySection.querySelector('.jonghwa-txt');
-    const jinheeTxt = babySection.querySelector('.jinhee-txt');
-
-    const jonghwaSrc = jonghwaTxt ? jonghwaTxt.src : '';
-    const jinheeSrc = jinheeTxt ? jinheeTxt.src : '';
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          coupleContainer.classList.add('animate');
-          setTimeout(() => {
-            if (jonghwaTxt) { jonghwaTxt.style.opacity = '1'; jonghwaTxt.src = jonghwaSrc + '?v=' + Date.now(); }
-          }, 1500);
-          setTimeout(() => {
-            if (jinheeTxt) { jinheeTxt.style.opacity = '1'; jinheeTxt.src = jinheeSrc + '?v=' + Date.now(); }
-          }, 3300);
-          observer.unobserve(babySection);
-        }
-      });
-    }, { threshold: 0.5 });
-    observer.observe(babySection);
-  }
-
-  // 5. 스크롤 제어 로직 (기존 유지)
-  let isScrolling = false;
-  window.addEventListener('wheel', (e) => {
-    if (isScrolling) return;
-    const intro = document.getElementById('intro');
-    const baby = document.getElementById('baby');
-    if (!intro || !baby) return;
-
-    const scrollY = window.scrollY;
-    const introHeight = intro.offsetHeight;
-
-    if (e.deltaY > 0 && scrollY < introHeight) {
-      e.preventDefault();
-      isScrolling = true;
-      window.scrollTo({ top: baby.offsetTop, behavior: 'smooth' });
-      setTimeout(() => { isScrolling = false; }, 800);
-    } else if (e.deltaY < 0 && scrollY > 0 && scrollY < introHeight) {
-      e.preventDefault();
-      isScrolling = true;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      setTimeout(() => { isScrolling = false; }, 800);
+    if (gifImg) {
+        gifImg.src = "images/intro/envelope_motion.gif?v=" + Date.now();
     }
-  }, { passive: false });
+
+
+    // 2. 디데이 연산 함수
+    function calculateDDay() {
+
+        const ddayTarget = document.getElementById('ddayCount');
+
+        if (!ddayTarget) return;
+
+        const weddingDate = new Date(2027, 1, 21);
+        const today = new Date();
+
+        const todayPure = new Date(
+            today.getFullYear(),
+            today.getMonth(),
+            today.getDate()
+        );
+
+        const diffTime = weddingDate.getTime() - todayPure.getTime();
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+        if (diffDays > 0) {
+            ddayTarget.textContent = `D-${diffDays}`;
+        } else if (diffDays === 0) {
+            ddayTarget.textContent = "Today";
+        } else {
+            ddayTarget.textContent = `+${Math.abs(diffDays)}`;
+        }
+    }
+
+    calculateDDay();
+
+
+    // 3. Baby 섹션 애니메이션 관리
+    const babySection = document.getElementById('baby');
+
+    if (babySection) {
+
+        const coupleContainer = babySection.querySelector('.couple-container');
+        const jonghwaTxt = babySection.querySelector('.jonghwa-txt');
+        const jinheeTxt = babySection.querySelector('.jinhee-txt');
+
+        const jonghwaSrc = jonghwaTxt ? jonghwaTxt.src : '';
+        const jinheeSrc = jinheeTxt ? jinheeTxt.src : '';
+
+        const observer = new IntersectionObserver((entries) => {
+
+            entries.forEach(entry => {
+
+                if (entry.isIntersecting) {
+
+                    if (coupleContainer) {
+                        coupleContainer.classList.add('animate');
+                    }
+
+                    setTimeout(() => {
+
+                        if (jonghwaTxt) {
+                            jonghwaTxt.style.opacity = '1';
+                            jonghwaTxt.src = jonghwaSrc + '?v=' + Date.now();
+                        }
+
+                    }, 1500);
+
+
+                    setTimeout(() => {
+
+                        if (jinheeTxt) {
+                            jinheeTxt.style.opacity = '1';
+                            jinheeTxt.src = jinheeSrc + '?v=' + Date.now();
+                        }
+
+                    }, 3300);
+
+                    observer.unobserve(babySection);
+                }
+
+            });
+
+        }, {
+            threshold: 0.5
+        });
+
+        observer.observe(babySection);
+    }
+
+
+    // 4. 스크롤 제어 로직
+    let isScrolling = false;
+
+    window.addEventListener('wheel', (e) => {
+
+        if (isScrolling) return;
+
+        const intro = document.getElementById('intro');
+        const baby = document.getElementById('baby');
+
+        if (!intro || !baby) return;
+
+        const scrollY = window.scrollY;
+        const introHeight = intro.offsetHeight;
+
+        if (e.deltaY > 0 && scrollY < introHeight) {
+
+            e.preventDefault();
+
+            isScrolling = true;
+
+            window.scrollTo({
+                top: baby.offsetTop,
+                behavior: 'smooth'
+            });
+
+            setTimeout(() => {
+                isScrolling = false;
+            }, 800);
+
+        } else if (e.deltaY < 0 && scrollY > 0 && scrollY < introHeight) {
+
+            e.preventDefault();
+
+            isScrolling = true;
+
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+
+            setTimeout(() => {
+                isScrolling = false;
+            }, 800);
+        }
+
+    }, {
+        passive: false
+    });
+
 });
 
-// [공통 기능 함수]
+
+// 5. 공통 기능 함수
+
 function toggleAccordion(headerElement) {
-  const card = headerElement.parentElement;
-  const content = headerElement.nextElementSibling;
-  if (card.classList.contains('is-active')) {
-    card.classList.remove('is-active');
-    content.style.maxHeight = null;
-  } else {
-    card.classList.add('is-active');
-    content.style.maxHeight = content.scrollHeight + "px";
-  }
+
+    const card = headerElement.parentElement;
+    const content = headerElement.nextElementSibling;
+
+    if (card.classList.contains('is-active')) {
+
+        card.classList.remove('is-active');
+        content.style.maxHeight = null;
+
+    } else {
+
+        card.classList.add('is-active');
+        content.style.maxHeight = content.scrollHeight + "px";
+    }
 }
+
 
 function copyAccount(text, message = "복사되었습니다.") {
-  navigator.clipboard.writeText(text).then(() => {
-    const toast = document.getElementById('toastMessage');
-    if (toast) {
-      toast.textContent = message;
-      toast.classList.add('show');
-      setTimeout(() => { toast.classList.remove('show'); }, 2000);
-    }
-  });
+
+    navigator.clipboard.writeText(text).then(() => {
+
+        const toast = document.getElementById('toastMessage');
+
+        if (toast) {
+
+            toast.textContent = message;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+    });
 }
 
 
 
-
-
+// 6. Married Motion 애니메이션
 
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -150,7 +196,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (!motionSection) return;
 
-    // 초기 상태는 숨김
     motionSection.classList.remove("is-visible");
 
     const observer = new IntersectionObserver(function (entries) {
@@ -161,9 +206,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 motionSection.classList.add("is-visible");
 
-                // 최초 한 번만 실행
                 observer.unobserve(motionSection);
-
             }
 
         });
@@ -180,20 +223,21 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 /* =========================================
-   Wedding Gallery
+   7. Wedding Gallery
 ========================================= */
 
-// 사진 확대 기능 사용 여부
-const ENABLE_LIGHTBOX = true;
+/* =========================================
+   7. Wedding Gallery
+   무한 반복 슬라이드
+========================================= */
 
-// 갤러리 사진 목록
 const galleryPhotos = [
     "image/gallery/01.png",
     "image/gallery/02.png",
     "image/gallery/03.png",
-    "image/gallery/04.png",
+    //"image/gallery/04.png",
     "image/gallery/05.png",
-    "image/gallery/06.png",
+    //"image/gallery/06.png",
     "image/gallery/07.png",
     "image/gallery/08.png",
     "image/gallery/09.png",
@@ -202,177 +246,178 @@ const galleryPhotos = [
     "image/gallery/12.png",
     "image/gallery/13.png",
     "image/gallery/14.png",
-    "image/gallery/15.png",	
+    "image/gallery/15.png",
     "image/gallery/16.png",
     "image/gallery/17.png",
-    "image/gallery/18.png",		
+    "image/gallery/18.png",
     "image/gallery/19.png",
     "image/gallery/20.png",
-    "image/gallery/21.png"	
+    "image/gallery/21.png"
 ];
 
 document.addEventListener("DOMContentLoaded", function () {
 
+    const galleryViewport = document.getElementById("galleryViewport");
     const galleryGrid = document.getElementById("galleryGrid");
-    const photoViewer = document.getElementById("photoViewer");
-    const viewerImage = document.getElementById("viewerImage");
-    const viewerCount = document.getElementById("viewerCount");
+    const galleryCount = document.getElementById("galleryCount");
+    const galleryPrev = document.getElementById("galleryPrev");
+    const galleryNext = document.getElementById("galleryNext");
 
-    const viewerClose = document.getElementById("viewerClose");
-    const viewerPrev = document.getElementById("viewerPrev");
-    const viewerNext = document.getElementById("viewerNext");
+    if (!galleryViewport || !galleryGrid) return;
 
-    // 필수 요소가 없으면 실행 중단
-    if (
-        !galleryGrid ||
-        !photoViewer ||
-        !viewerImage ||
-        !viewerCount ||
-        !viewerClose ||
-        !viewerPrev ||
-        !viewerNext
-    ) return;
+    const totalPhotos = galleryPhotos.length;
 
-    let currentPhoto = 0;
+    let slidePosition = 1;
+    let currentIndex = 0;
+    let isMoving = false;
     let touchStartX = 0;
-    let isAnimating = false;
 
-    // 갤러리 자동 생성
-    galleryPhotos.forEach((src, index) => {
+    // 사진 요소 생성
+    function createPhoto(src, index, isClone = false) {
 
         const button = document.createElement("button");
         button.type = "button";
         button.className = "gallery-item";
 
+        if (isClone) {
+            button.setAttribute("aria-hidden", "true");
+            button.tabIndex = -1;
+        }
+
         const img = document.createElement("img");
+
         img.src = src;
-        img.alt = `웨딩 사진 ${index + 1}`;
-        img.loading = "lazy";
+        img.alt = isClone ? "" : "웨딩 사진 " + (index + 1);
+        img.loading = isClone ? "eager" : (index < 3 ? "eager" : "lazy");
+        img.draggable = false;
+
+        img.onerror = function () {
+            console.error("사진 파일을 찾을 수 없습니다:", src);
+        };
 
         button.appendChild(img);
 
-        if (ENABLE_LIGHTBOX) {
-            button.addEventListener("click", () => {
-                openViewer(index);
-            });
-        } else {
-            button.disabled = true;
-        }
-
-        galleryGrid.appendChild(button);
-    });
-
-
-    // 사진 확대
-    function openViewer(index) {
-
-        currentPhoto = index;
-        isAnimating = false;
-
-        viewerImage.classList.remove("slide-next", "slide-prev");
-
-        viewerImage.src = galleryPhotos[currentPhoto];
-
-        updateCount();
-
-        photoViewer.classList.add("active");
-        document.body.style.overflow = "hidden";
+        return button;
     }
 
+    // 기존 사진 초기화
+    galleryGrid.innerHTML = "";
 
-    // 사진 번호 업데이트
+    // 마지막 사진 복제본을 맨 앞에 추가
+    galleryGrid.appendChild(
+        createPhoto(galleryPhotos[totalPhotos - 1], totalPhotos - 1, true)
+    );
+
+    // 실제 사진 추가
+    galleryPhotos.forEach(function (src, index) {
+        galleryGrid.appendChild(createPhoto(src, index));
+    });
+
+    // 첫 번째 사진 복제본을 맨 뒤에 추가
+    galleryGrid.appendChild(
+        createPhoto(galleryPhotos[0], 0, true)
+    );
+
+    // 사진 번호 표시
     function updateCount() {
-        viewerCount.textContent =
-            `${currentPhoto + 1} / ${galleryPhotos.length}`;
+
+        if (!galleryCount) return;
+
+        const number = String(currentIndex + 1).padStart(2, "0");
+        const total = String(totalPhotos).padStart(2, "0");
+
+        galleryCount.textContent = number + " / " + total;
     }
 
+    // 슬라이드 위치 설정
+    function setPosition(animate = true) {
 
-    // 사진 변경
-    function changePhoto(direction) {
-
-        if (isAnimating) return;
-
-        isAnimating = true;
-
-        if (direction === "next") {
-            currentPhoto = (currentPhoto + 1) % galleryPhotos.length;
-        } else {
-            currentPhoto =
-                (currentPhoto - 1 + galleryPhotos.length) % galleryPhotos.length;
+        if (!animate) {
+            galleryGrid.style.transition = "none";
         }
 
-        viewerImage.classList.remove("slide-next", "slide-prev");
+        const slideWidth = galleryViewport.clientWidth;
 
-        // 애니메이션 초기화 후 재실행
-        void viewerImage.offsetWidth;
+        galleryGrid.style.transform =
+            "translate3d(" + (-slideWidth * slidePosition) + "px, 0, 0)";
 
-        viewerImage.src = galleryPhotos[currentPhoto];
+        if (!animate) {
+            void galleryGrid.offsetWidth;
+            galleryGrid.style.transition = "";
+        }
+    }
 
-        viewerImage.classList.add(
-            direction === "next" ? "slide-next" : "slide-prev"
-        );
+    // 초기 위치
+    setPosition(false);
+    updateCount();
+
+    // 다음 / 이전 사진 이동
+    function moveSlide(direction) {
+
+        if (isMoving) return;
+
+        isMoving = true;
+
+        slidePosition += direction;
+
+        currentIndex =
+            (currentIndex + direction + totalPhotos) % totalPhotos;
 
         updateCount();
-
-        // 애니메이션 종료 후 다음 입력 허용
-        setTimeout(() => {
-            isAnimating = false;
-        }, 380);
+        setPosition(true);
     }
 
-
-    // 이전 / 다음 사진
-    function prevPhoto() {
-        changePhoto("prev");
+    // 다음 사진
+    function nextSlide() {
+        moveSlide(1);
     }
 
-    function nextPhoto() {
-        changePhoto("next");
+    // 이전 사진
+    function prevSlide() {
+        moveSlide(-1);
     }
 
+    // 슬라이드 애니메이션 종료
+    galleryGrid.addEventListener("transitionend", function (e) {
 
-    // 닫기
-    function closeViewer() {
-        photoViewer.classList.remove("active");
-        document.body.style.overflow = "";
-        isAnimating = false;
-    }
+        if (e.propertyName !== "transform") return;
 
+        // 마지막 복제 사진에서 첫 번째 실제 사진으로 이동
+        if (slidePosition === totalPhotos + 1) {
 
-    // 버튼 이벤트
-    viewerClose.addEventListener("click", closeViewer);
-    viewerPrev.addEventListener("click", prevPhoto);
-    viewerNext.addEventListener("click", nextPhoto);
+            slidePosition = 1;
+            setPosition(false);
 
-
-    // 검은 배경 클릭 시 닫기
-    photoViewer.addEventListener("click", (e) => {
-        if (e.target === photoViewer) {
-            closeViewer();
         }
+
+        // 첫 번째 복제 사진에서 마지막 실제 사진으로 이동
+        else if (slidePosition === 0) {
+
+            slidePosition = totalPhotos;
+            setPosition(false);
+
+        }
+
+        isMoving = false;
     });
 
+    // 좌우 버튼
+    if (galleryNext) {
+        galleryNext.addEventListener("click", nextSlide);
+    }
 
-    // 키보드 조작
-    document.addEventListener("keydown", (e) => {
-
-        if (!photoViewer.classList.contains("active")) return;
-
-        if (e.key === "Escape") closeViewer();
-        if (e.key === "ArrowLeft") prevPhoto();
-        if (e.key === "ArrowRight") nextPhoto();
-    });
-
+    if (galleryPrev) {
+        galleryPrev.addEventListener("click", prevSlide);
+    }
 
     // 모바일 좌우 스와이프
-    photoViewer.addEventListener("touchstart", (e) => {
+    galleryViewport.addEventListener("touchstart", function (e) {
+
         touchStartX = e.changedTouches[0].screenX;
+
     }, { passive: true });
 
-
-    photoViewer.addEventListener("touchend", (e) => {
-
-        if (!photoViewer.classList.contains("active")) return;
+    galleryViewport.addEventListener("touchend", function (e) {
 
         const touchEndX = e.changedTouches[0].screenX;
         const distance = touchEndX - touchStartX;
@@ -380,49 +425,98 @@ document.addEventListener("DOMContentLoaded", function () {
         if (Math.abs(distance) < 50) return;
 
         if (distance < 0) {
-            nextPhoto();
+            nextSlide();
         } else {
-            prevPhoto();
+            prevSlide();
         }
+
     }, { passive: true });
+
+    // 화면 크기 변경 시 위치 재설정
+    window.addEventListener("resize", function () {
+
+        if (slidePosition === 0) {
+            slidePosition = totalPhotos;
+        } else if (slidePosition === totalPhotos + 1) {
+            slidePosition = 1;
+        }
+
+        isMoving = false;
+        setPosition(false);
+
+    });
 
 });
 
+
+
 /* =========================================
-   FOOTER ENDING MESSAGE
+   8. FOOTER ENDING MESSAGE
    스크롤 도달 시 마지막 감사 인사 등장
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", function () {
+
     const endingMessage = document.querySelector(".footer-ending-message");
+
     if (!endingMessage) return;
 
     const observer = new IntersectionObserver(function (entries) {
+
         entries.forEach(function (entry) {
+
             if (entry.isIntersecting) {
+
                 endingMessage.classList.add("is-visible");
+
                 observer.unobserve(endingMessage);
             }
+
         });
-    }, { threshold: 1 });
+
+    }, {
+        threshold: 1
+    });
 
     observer.observe(endingMessage);
+
 });
 
+
+
+/* =========================================
+   9. INTRO BACKGROUND ZOOM
+========================================= */
+
 document.addEventListener("DOMContentLoaded", function () {
+
     const intro = document.getElementById("intro");
+
     if (!intro) return;
 
+
     function updateIntroBackground() {
+
         const rect = intro.getBoundingClientRect();
-        const progress = Math.min(Math.max(-rect.top / intro.offsetHeight, 0), 1);
+
+        const progress = Math.min(
+            Math.max(-rect.top / intro.offsetHeight, 0),
+            1
+        );
+
         const scale = 1 + progress * 0.06;
 
         intro.style.setProperty("--intro-bg-scale", scale);
+
     }
 
-    window.addEventListener("scroll", updateIntroBackground, { passive: true });
+
+    window.addEventListener("scroll", updateIntroBackground, {
+        passive: true
+    });
+
     window.addEventListener("resize", updateIntroBackground);
 
     updateIntroBackground();
+
 });
