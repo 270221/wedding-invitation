@@ -224,7 +224,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 /* =========================================
    7. WEDDING GALLERY
-   좌우 드래그 시 화면 흔들림 최소화
+   세로 스크롤 허용 + 짧은 좌우 스와이프
 ========================================= */
 
 const galleryPhotos = [
@@ -271,13 +271,10 @@ document.addEventListener("DOMContentLoaded", function () {
     let isDragging = false;
 
     let startX = 0;
-    let currentX = 0;
     let startY = 0;
-    let currentY = 0;
-
-    let slideWidth = 0;
     let dragDistance = 0;
 
+    let slideWidth = 0;
     let pointerId = null;
     let transitionTimer = null;
 
@@ -452,10 +449,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         setPosition(true);
 
-        // transitionend 누락 상황 대비
+        // CSS 전환 시간보다 조금 여유 있게 대기
         transitionTimer = setTimeout(function () {
             finishSlide();
-        }, 550);
+        }, 500);
     }
 
 
@@ -491,17 +488,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =====================================
-    // 모바일 / PC 드래그 시작
+    // 드래그 시작
     // =====================================
 
     galleryViewport.addEventListener("pointerdown", function (e) {
 
         if (isMoving || isDragging) return;
 
-        // 마우스 왼쪽 버튼만 허용
         if (e.pointerType === "mouse" && e.button !== 0) return;
 
-        // 좌우 버튼 터치는 제외
         if (e.target.closest(".gallery-prev, .gallery-next")) return;
 
         isDragging = true;
@@ -509,73 +504,72 @@ document.addEventListener("DOMContentLoaded", function () {
         pointerId = e.pointerId;
 
         startX = e.clientX;
-        currentX = e.clientX;
-
         startY = e.clientY;
-        currentY = e.clientY;
 
         dragDistance = 0;
         gestureAxis = null;
 
         slideWidth = galleryViewport.clientWidth;
 
-        galleryGrid.classList.add("is-dragging");
-        galleryViewport.classList.add("is-dragging");
+        /*
+           모바일에서는 setPointerCapture를 직접 호출하지 않음.
+           세로 스크롤은 브라우저가 자연스럽게 처리하도록 둠.
+        */
 
-        galleryViewport.setPointerCapture(e.pointerId);
+        if (e.pointerType === "mouse") {
+            try {
+                galleryViewport.setPointerCapture(e.pointerId);
+            } catch (error) {}
+        }
 
     });
 
 
     // =====================================
-    // 손가락을 따라 사진 이동
-    // 좌우 방향이 확인되면 가로 드래그만 처리
+    // 손가락 움직임
+    // 가로 방향일 때만 갤러리 이동
     // =====================================
 
     galleryViewport.addEventListener("pointermove", function (e) {
 
         if (!isDragging || e.pointerId !== pointerId) return;
 
-        currentX = e.clientX;
-        currentY = e.clientY;
-
-        const moveX = currentX - startX;
-        const moveY = currentY - startY;
+        const moveX = e.clientX - startX;
+        const moveY = e.clientY - startY;
 
         const absX = Math.abs(moveX);
         const absY = Math.abs(moveY);
 
-        // 움직임이 충분히 생긴 후 방향 판별
+
+        // 움직임 방향 판별
         if (!gestureAxis) {
 
-            if (absX < 8 && absY < 8) return;
+            if (absX < 5 && absY < 5) return;
 
             if (absX > absY) {
+
                 gestureAxis = "horizontal";
+
+                galleryGrid.classList.add("is-dragging");
+
             } else {
+
+                // 세로 스크롤은 브라우저 기본 동작에 맡김
                 gestureAxis = "vertical";
+
+                isDragging = false;
+                pointerId = null;
+
+                return;
             }
         }
 
 
-        // 세로 움직임이면 갤러리 드래그 취소
-        // 브라우저의 기본 세로 스크롤 허용
-        if (gestureAxis === "vertical") {
-
-            isDragging = false;
-
-            galleryGrid.classList.remove("is-dragging");
-            galleryViewport.classList.remove("is-dragging");
-
-            setPosition(true);
-
-            pointerId = null;
-
-            return;
-        }
+        // 세로 방향이면 추가 동작 없음
+        if (gestureAxis === "vertical") return;
 
 
-        // 가로 움직임일 때만 기본 동작 차단
+        // 가로 방향일 때만 기본 동작 차단
         if (gestureAxis === "horizontal") {
 
             if (e.cancelable) {
@@ -584,7 +578,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             dragDistance = moveX;
 
-            // 양 끝에서도 자연스러운 저항감 적용
+            // 좌우 끝부분 저항감
             let resistance = 1;
 
             if (
@@ -594,7 +588,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 resistance = 0.55;
             }
 
-            // 세로 방향 이동 없이 X축만 변경
             setPosition(false, moveX * resistance);
         }
 
@@ -604,7 +597,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =====================================
-    // 손가락을 놓았을 때 슬라이드 처리
+    // 드래그 종료
     // =====================================
 
     function endDrag(e) {
@@ -617,16 +610,12 @@ document.addEventListener("DOMContentLoaded", function () {
         const axis = gestureAxis;
 
         isDragging = false;
-
         pointerId = null;
 
         galleryGrid.classList.remove("is-dragging");
-        galleryViewport.classList.remove("is-dragging");
 
-        // 가로 드래그가 아니면 원래 위치 유지
+        // 가로 드래그가 아니면 위치 유지
         if (axis !== "horizontal") {
-
-            setPosition(true);
 
             dragDistance = 0;
             gestureAxis = null;
@@ -634,7 +623,9 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        const threshold = Math.min(slideWidth * 0.18, 80);
+
+        // 짧은 움직임에도 사진이 넘어가도록 기준 완화
+        const threshold = 18;
 
         if (distance < -threshold) {
 
@@ -646,7 +637,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         } else {
 
-            // 이동 거리가 부족하면 원래 사진으로 복귀
+            // 움직임이 부족하면 원래 사진으로 부드럽게 복귀
             setPosition(true);
         }
 
@@ -655,14 +646,31 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
+    // 터치 취소 시에는 사진을 넘기지 않고 원위치
+    function cancelDrag() {
+
+        if (!isDragging) return;
+
+        isDragging = false;
+        pointerId = null;
+
+        dragDistance = 0;
+        gestureAxis = null;
+
+        galleryGrid.classList.remove("is-dragging");
+
+        setPosition(true);
+    }
+
+
     galleryViewport.addEventListener("pointerup", endDrag);
 
-    galleryViewport.addEventListener("pointercancel", endDrag);
+    galleryViewport.addEventListener("pointercancel", cancelDrag);
 
     galleryViewport.addEventListener("lostpointercapture", function () {
 
         if (isDragging) {
-            endDrag();
+            cancelDrag();
         }
 
     });
