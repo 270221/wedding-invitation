@@ -737,7 +737,7 @@ body {
 
 /* ========================================================
    WEDDING GALLERY
-   좌우 스와이프 안정화 최종 수정
+   세로 스크롤 허용 + 짧은 좌우 스와이프
 ======================================================== */
 
 .wedding-gallery {
@@ -761,9 +761,6 @@ body {
     /* 세로 스크롤과 확대 허용 */
     touch-action: pan-y pinch-zoom;
 
-    /* 갤러리 영역 스크롤 전파 방지 */
-    overscroll-behavior: contain;
-
     /* 터치 선택 방지 */
     user-select: none;
     -webkit-user-select: none;
@@ -777,8 +774,9 @@ body {
     flex-wrap: nowrap;
     width: 100%;
     align-items: stretch;
-    transition: transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
+    transition: transform 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
     will-change: transform;
+    backface-visibility: hidden;
 }
 
 /* 손가락 드래그 중 애니메이션 제거 */
@@ -804,6 +802,7 @@ body {
     background: #fbfaf7;
     -webkit-appearance: none;
     appearance: none;
+    backface-visibility: hidden;
 }
 
 /* 사진 이미지 */
