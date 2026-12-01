@@ -8,8 +8,8 @@
     <meta property="og:site_name" content="김준현 ♥ 최은비">
 	<meta property="og:title" content="김준현 ♥ 최은비 결혼합니다">
     <meta property="og:description" content="2월 21일, 두 사람이 하나가 되는 날에 소중한 분들을 초대합니다.">
-    <meta property="og:image" content="https://270221.github.io.github.io/Wedding-Invitation/images/og/og-img.png">
-    <meta property="og:url" content="https://270221.github.io/Wedding-Invitation/">
+    <meta property="og:image" content="https://jonghwa-jinhee.github.io/Wedding-Invitation/images/og/og-img.jpg">
+    <meta property="og:url" content="https://jonghwa-jinhee.github.io/Wedding-Invitation/">
 
 	<title>2월 21일, 김준현 ♥ 최은비 결혼합니다</title>
 	<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -109,7 +109,7 @@
 			</div>
 			<div class="calendar-scene">
 				<!-- 배경 이미지 -->
-				<img src="image/calendar/calendar-bg-1.png" class="calendar-bg" alt="February 2027">
+				<img src="image/calendar/calendar-bg.png" class="calendar-bg" alt="February 2027">
 				<div class="save-date-text">
 					<strong>SAVE THE DATE!</strong>
 				</div>
@@ -157,34 +157,20 @@
 
 		</section>
 		<!-- WEDDING GALLERY -->
-		<section class="wedding-gallery">
-
-			<div class="gallery-grid" id="galleryGrid">
-
-				<!-- 사진 목록은 JS에서 자동 생성 -->
-
+		<section class="wedding-gallery" aria-label="웨딩 사진 갤러리">
+			<div class="gallery-viewport" id="galleryViewport">
+				<div class="gallery-grid" id="galleryGrid">
+					<!-- 사진 목록은 JS에서 자동 생성 -->
+				</div>
+				<button type="button" class="gallery-prev" id="galleryPrev" aria-label="이전 사진">←</button>
+				<button type="button" class="gallery-next" id="galleryNext" aria-label="다음 사진">→</button>
 			</div>
-
+			<div class="gallery-controls" aria-label="사진 페이지">
+				<div class="gallery-count" id="galleryCount" aria-live="polite">01 / 21</div>
+			</div>
 		</section>
 
 
-		<!-- PHOTO VIEWER -->
-		<div class="photo-viewer" id="photoViewer">
-
-			<button class="viewer-close" id="viewerClose">&times;</button>
-
-			<div class="viewer-count" id="viewerCount">1 / 9</div>
-
-			<button type="button" class="viewer-prev" id="viewerPrev">‹</button>
-
-			<div class="viewer-image-wrap">
-				<img src="" alt="웨딩 사진" id="viewerImage">
-			</div>
-
-			
-			<button type="button" class="viewer-next" id="viewerNext">›</button>
-
-		</div>
 		<section id="account-section">
 			<h3 class="account-title">마음 전하실 곳</h3>
 			<p class="account-subtitle">축복의 마음을 담아 따뜻한 정을 전해 주실 분들께<br>계좌 정보를 안내해 드립니다.</p>
