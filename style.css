@@ -42,7 +42,7 @@ body {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translateX(-50%);
+  margin-left:-140px;
   width: 74%;
   text-align: center;
   z-index: 2;
@@ -256,19 +256,16 @@ body {
 /* WE'RE */
 .married-motion-stage.is-visible .motion-were {
     animation: stepUpLeft 1s steps(1, end) 0.1s both;
-	width:65px;
 }
 
 /* GETTING */
 .married-motion-stage.is-visible .motion-getting {
     animation: stepUpRight 1s steps(1, end) 0.45s both;
-	width:92px;
 }
 
 /* MARRIED */
 .married-motion-stage.is-visible .motion-married {
     animation: stepUpLeft 1s steps(1, end) 0.8s both;
-	width:104px;
 }
 /* HEART */
 .married-motion-stage.is-visible .motion-heart {
@@ -279,7 +276,6 @@ body {
 
 /* COUPLE */
 .married-motion-stage.is-visible .motion-couple {
-	width:260px;
     animation: coupleStepUp 1s steps(1, end) 1.5s both;
 }
 
@@ -642,215 +638,112 @@ body {
 .parking-info { font-size: 11px; font-weight: 300; line-height: 1.8; color: #888888; text-align: center; letter-spacing:-.03rem}
 
 
-/* 갤러리 영역 */
+/* 갤러리 영역 - 한 장씩 크게 롤링 */
 .wedding-gallery {
     width: 100%;
     margin: 0 auto;
+    padding: 0 0 48px;
     box-sizing: border-box;
+    background: #fbfaf7;
 }
 
-/* 사진 3열 배치 */
+/* 사진은 화면 좌우 끝까지 넓게 표시 */
+.gallery-viewport {
+    position: relative;
+    width: 100vw;
+    max-width: 100vw;
+    margin-left: calc(50% - 50vw);
+    overflow: hidden;
+    background: #fbfaf7;
+    touch-action: pan-y;
+}
+
 .gallery-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 3px;
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    align-items: stretch;
+    transition: transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
+    will-change: transform;
 }
 
 .gallery-item {
-    width: 100%;
-    aspect-ratio: 1 / 1;
+    flex: 0 0 100vw;
+    width: 100vw;
+    height: auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
-    cursor: pointer;
+    cursor: default;
     border: 0;
     padding: 0;
-    background: #eee;
+    background: #fbfaf7;
+    -webkit-appearance: none;
+    appearance: none;
 }
 
 .gallery-item img {
     display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.3s ease;
-}
-
-.gallery-item:active img {
-    transform: scale(0.97);
-}
-
-
-/* 전체 화면 사진 보기 */
-.photo-viewer {
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    background: rgba(0, 0, 0, 0.88);
-
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.25s ease,
-                visibility 0.25s ease;
-}
-
-.photo-viewer.active {
-    opacity: 1;
-    visibility: visible;
-}
-
-/* 확대 이미지 */
-.viewer-image-wrap {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 55px 45px;
-    box-sizing: border-box;
-}
-
-.viewer-image-wrap img {
-    display: block;
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
     height: auto;
-    object-fit: contain;
+    max-height: none;
+    object-fit: cover;
+    object-position: center;
     user-select: none;
     -webkit-user-drag: none;
 }
 
-
-/* 닫기 버튼 */
-.viewer-close {
-    position: absolute;
-    top: 15px;
-    right: 18px;
-    z-index: 2;
-
-    width: 40px;
-    height: 40px;
-
-    border: 0;
-    background: transparent;
-    color: #fff;
-
-    font-size: 38px;
-    font-weight: 200;
-    cursor: pointer;
-}
-
-/* 사진 번호 */
-.viewer-count {
-    position: absolute;
-    top: 27px;
-    left: 50%;
-    transform: translateX(-50%);
-
-    color: #fff;
-    font-size: 13px;
-    letter-spacing: 1px;
-}
-
-.photo-viewer.active .viewer-prev,
-.photo-viewer.active .viewer-next {
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-
+/* 이미지 위에 얹히는 얇고 미니멀한 화살표 */
+.gallery-prev, .gallery-next {
     position: absolute;
     top: 50%;
-    transform: translateY(-50%);
-    z-index: 100001;
-
-    width: 30px;
-    height: 50px;
-
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
     border: 0;
     border-radius: 0;
     background: transparent;
-
-    color: rgba(255,255,255,0.85);
-    font-size: 36px;
-    font-weight: 200;
+    color: rgba(70, 62, 55, .78);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 20px;
+    font-weight: 300;
     line-height: 1;
-
     cursor: pointer;
+    transform: translateY(-50%);
+    -webkit-tap-highlight-color: transparent;
+    transition: color .2s ease, opacity .2s ease;
+    text-shadow: 0 1px 8px rgba(255, 255, 255, .45);
 }
 
-.photo-viewer.active .viewer-prev {
-    left: 5px;
+.gallery-prev { left: 13px; }
+.gallery-next { right: 13px; }
+.gallery-prev:active, .gallery-next:active { opacity: .45; }
+
+.gallery-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin: 17px auto 0;
 }
 
-.photo-viewer.active .viewer-next {
-    right: 5px;
-}
-/* 사진 넘김 애니메이션 */
-.slide-next {
-    animation: slideNext 0.35s ease;
-}
-
-.slide-prev {
-    animation: slidePrev 0.35s ease;
-}
-
-.slide-next {
-    animation: slideNext 0.35s ease;
+.gallery-count {
+    min-width: 58px;
+    color: #81776e;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 1.5px;
+    line-height: 1;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
 }
 
-.slide-prev {
-    animation: slidePrev 0.35s ease;
-}
-
-@keyframes slideNext {
-    from {
-        opacity: 0;
-        transform: translateX(22px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
-@keyframes slidePrev {
-    from {
-        opacity: 0;
-        transform: translateX(-22px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
-.viewer-image-wrap img {
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-user-drag: none;
-    -webkit-touch-callout: none;
-    pointer-events: none;
-}
-/* 모바일 */
-@media (max-width: 480px) {
-
-    .viewer-image-wrap {
-      padding: 60px 35px 15px 35px;
-    }
-
-    .viewer-prev {
-        left: 0;
-    }
-
-    .viewer-next {
-        right: 0;
-    }
-
-}
+@media (min-width: 768px) { .gallery-item { flex-basis: 100vw; width: 100vw; } }
 
 /* ========================================================
    [ACCOUNT & CONTACT AREA] 마음 전하실 곳 스타일
@@ -1101,8 +994,8 @@ body {
 .wedding-cradit {
     position: relative;
     width: 100%;
-    height: 475px;
-    min-height: 475px;
+    height: 560px;
+    min-height: 560px;
     overflow: hidden;
     isolation: isolate;
     box-sizing: border-box;
