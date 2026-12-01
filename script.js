@@ -223,12 +223,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 /* =========================================
-   7. Wedding Gallery
-========================================= */
-
-/* =========================================
-   7. Wedding Gallery
-   무한 반복 슬라이드
+   7. WEDDING GALLERY
+   손가락을 따라 움직이는 부드러운 슬라이드
 ========================================= */
 
 const galleryPhotos = [
@@ -255,6 +251,7 @@ const galleryPhotos = [
     "image/gallery/21.png"
 ];
 
+
 document.addEventListener("DOMContentLoaded", function () {
 
     const galleryViewport = document.getElementById("galleryViewport");
@@ -269,13 +266,26 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let slidePosition = 1;
     let currentIndex = 0;
+
     let isMoving = false;
-    let touchStartX = 0;
+    let isDragging = false;
+
+    let startX = 0;
+    let currentX = 0;
+    let startY = 0;
+
+    let slideWidth = 0;
+    let dragDistance = 0;
+
+    let pointerId = null;
+    let transitionTimer = null;
+
 
     // 사진 요소 생성
     function createPhoto(src, index, isClone = false) {
 
         const button = document.createElement("button");
+
         button.type = "button";
         button.className = "gallery-item";
 
@@ -288,7 +298,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         img.src = src;
         img.alt = isClone ? "" : "웨딩 사진 " + (index + 1);
-        img.loading = isClone ? "eager" : (index < 3 ? "eager" : "lazy");
+        img.loading = "eager";
+        img.decoding = "async";
         img.draggable = false;
 
         img.onerror = function () {
@@ -300,23 +311,45 @@ document.addEventListener("DOMContentLoaded", function () {
         return button;
     }
 
+
     // 기존 사진 초기화
     galleryGrid.innerHTML = "";
 
-    // 마지막 사진 복제본을 맨 앞에 추가
+    // 마지막 사진 복제본
     galleryGrid.appendChild(
         createPhoto(galleryPhotos[totalPhotos - 1], totalPhotos - 1, true)
     );
 
-    // 실제 사진 추가
+    // 실제 사진
     galleryPhotos.forEach(function (src, index) {
         galleryGrid.appendChild(createPhoto(src, index));
     });
 
-    // 첫 번째 사진 복제본을 맨 뒤에 추가
+    // 첫 번째 사진 복제본
     galleryGrid.appendChild(
         createPhoto(galleryPhotos[0], 0, true)
     );
+
+
+    // 다음 사진 미리 불러오기
+    function preloadPhoto(index) {
+
+        const img = new Image();
+
+        img.decoding = "async";
+        img.src = galleryPhotos[
+            (index + totalPhotos) % totalPhotos
+        ];
+    }
+
+
+    function preloadAround() {
+
+        preloadPhoto(currentIndex + 1);
+        preloadPhoto(currentIndex - 1);
+
+    }
+
 
     // 사진 번호 표시
     function updateCount() {
@@ -329,32 +362,80 @@ document.addEventListener("DOMContentLoaded", function () {
         galleryCount.textContent = number + " / " + total;
     }
 
-    // 슬라이드 위치 설정
-    function setPosition(animate = true) {
+
+    // 슬라이드 위치 계산
+    function getTranslateX() {
+
+        return -slideWidth * slidePosition;
+    }
+
+
+    // 슬라이드 위치 적용
+    function setPosition(animate = true, extraOffset = 0) {
+
+        slideWidth = galleryViewport.clientWidth;
 
         if (!animate) {
             galleryGrid.style.transition = "none";
         }
 
-        const slideWidth = galleryViewport.clientWidth;
+        const position = getTranslateX() + extraOffset;
 
         galleryGrid.style.transform =
-            "translate3d(" + (-slideWidth * slidePosition) + "px, 0, 0)";
+            "translate3d(" + position + "px, 0, 0)";
 
         if (!animate) {
-            void galleryGrid.offsetWidth;
+
+            galleryGrid.offsetWidth;
+
             galleryGrid.style.transition = "";
         }
     }
 
+
     // 초기 위치
+    slideWidth = galleryViewport.clientWidth;
+
     setPosition(false);
     updateCount();
+    preloadAround();
+
+
+    // 슬라이드 이동 완료 처리
+    function finishSlide() {
+
+        if (!isMoving) return;
+
+        if (slidePosition === totalPhotos + 1) {
+
+            slidePosition = 1;
+
+            setPosition(false);
+
+        } else if (slidePosition === 0) {
+
+            slidePosition = totalPhotos;
+
+            setPosition(false);
+        }
+
+        isMoving = false;
+
+        galleryGrid.classList.remove("is-dragging");
+
+        if (transitionTimer) {
+            clearTimeout(transitionTimer);
+            transitionTimer = null;
+        }
+
+        preloadAround();
+    }
+
 
     // 다음 / 이전 사진 이동
     function moveSlide(direction) {
 
-        if (isMoving) return;
+        if (isMoving || isDragging) return;
 
         isMoving = true;
 
@@ -364,42 +445,37 @@ document.addEventListener("DOMContentLoaded", function () {
             (currentIndex + direction + totalPhotos) % totalPhotos;
 
         updateCount();
+        preloadAround();
+
         setPosition(true);
+
+        // transitionend 누락 상황 대비
+        transitionTimer = setTimeout(function () {
+            finishSlide();
+        }, 550);
     }
 
-    // 다음 사진
+
     function nextSlide() {
         moveSlide(1);
     }
 
-    // 이전 사진
+
     function prevSlide() {
         moveSlide(-1);
     }
 
-    // 슬라이드 애니메이션 종료
+
+    // 애니메이션 종료 감지
     galleryGrid.addEventListener("transitionend", function (e) {
 
+        if (e.target !== galleryGrid) return;
         if (e.propertyName !== "transform") return;
 
-        // 마지막 복제 사진에서 첫 번째 실제 사진으로 이동
-        if (slidePosition === totalPhotos + 1) {
+        finishSlide();
 
-            slidePosition = 1;
-            setPosition(false);
-
-        }
-
-        // 첫 번째 복제 사진에서 마지막 실제 사진으로 이동
-        else if (slidePosition === 0) {
-
-            slidePosition = totalPhotos;
-            setPosition(false);
-
-        }
-
-        isMoving = false;
     });
+
 
     // 좌우 버튼
     if (galleryNext) {
@@ -410,39 +486,172 @@ document.addEventListener("DOMContentLoaded", function () {
         galleryPrev.addEventListener("click", prevSlide);
     }
 
-    // 모바일 좌우 스와이프
-    galleryViewport.addEventListener("touchstart", function (e) {
 
-        touchStartX = e.changedTouches[0].screenX;
+    // =====================================
+    // 모바일 / PC 드래그 시작
+    // =====================================
 
-    }, { passive: true });
+    galleryViewport.addEventListener("pointerdown", function (e) {
 
-    galleryViewport.addEventListener("touchend", function (e) {
+        if (isMoving || isDragging) return;
 
-        const touchEndX = e.changedTouches[0].screenX;
-        const distance = touchEndX - touchStartX;
+        // 마우스 왼쪽 버튼만 허용
+        if (e.pointerType === "mouse" && e.button !== 0) return;
 
-        if (Math.abs(distance) < 50) return;
+        // 좌우 버튼 터치는 제외
+        if (e.target.closest(".gallery-prev, .gallery-next")) return;
 
-        if (distance < 0) {
-            nextSlide();
-        } else {
-            prevSlide();
+        isDragging = true;
+
+        pointerId = e.pointerId;
+
+        startX = e.clientX;
+        currentX = e.clientX;
+        startY = e.clientY;
+
+        dragDistance = 0;
+
+        slideWidth = galleryViewport.clientWidth;
+
+        galleryGrid.classList.add("is-dragging");
+
+        galleryViewport.classList.add("is-dragging");
+
+        galleryViewport.setPointerCapture(e.pointerId);
+
+    });
+
+
+    // =====================================
+    // 손가락을 따라 사진 이동
+    // =====================================
+
+    galleryViewport.addEventListener("pointermove", function (e) {
+
+        if (!isDragging || e.pointerId !== pointerId) return;
+
+        currentX = e.clientX;
+
+        const moveX = currentX - startX;
+        const moveY = e.clientY - startY;
+
+        // 세로 스크롤이 더 큰 경우 드래그 취소
+        if (
+            Math.abs(moveY) > Math.abs(moveX) &&
+            Math.abs(moveY) > 12
+        ) {
+
+            isDragging = false;
+
+            galleryGrid.classList.remove("is-dragging");
+            galleryViewport.classList.remove("is-dragging");
+
+            setPosition(true);
+
+            pointerId = null;
+
+            return;
         }
 
-    }, { passive: true });
+        dragDistance = moveX;
 
+        // 양 끝에서도 자연스러운 저항감 적용
+        let resistance = 1;
+
+        if (
+            (slidePosition === 1 && moveX > 0) ||
+            (slidePosition === totalPhotos && moveX < 0)
+        ) {
+            resistance = 0.55;
+        }
+
+        setPosition(false, moveX * resistance);
+
+    });
+
+
+    // =====================================
+    // 손가락을 놓았을 때 슬라이드 처리
+    // =====================================
+
+    function endDrag(e) {
+
+        if (!isDragging) return;
+
+        if (e && pointerId !== null && e.pointerId !== pointerId) return;
+
+        const distance = dragDistance;
+
+        isDragging = false;
+
+        pointerId = null;
+
+        galleryGrid.classList.remove("is-dragging");
+        galleryViewport.classList.remove("is-dragging");
+
+        const threshold = Math.min(slideWidth * 0.18, 80);
+
+        if (distance < -threshold) {
+
+            nextSlide();
+
+        } else if (distance > threshold) {
+
+            prevSlide();
+
+        } else {
+
+            // 이동 거리가 부족하면 원래 사진으로 복귀
+            setPosition(true);
+        }
+
+        dragDistance = 0;
+    }
+
+
+    galleryViewport.addEventListener("pointerup", endDrag);
+
+    galleryViewport.addEventListener("pointercancel", endDrag);
+
+    galleryViewport.addEventListener("lostpointercapture", function () {
+
+        if (isDragging) {
+            endDrag();
+        }
+
+    });
+
+
+    // =====================================
     // 화면 크기 변경 시 위치 재설정
+    // =====================================
+
+    let resizeTimer = null;
+
     window.addEventListener("resize", function () {
 
-        if (slidePosition === 0) {
-            slidePosition = totalPhotos;
-        } else if (slidePosition === totalPhotos + 1) {
-            slidePosition = 1;
-        }
+        clearTimeout(resizeTimer);
 
-        isMoving = false;
-        setPosition(false);
+        resizeTimer = setTimeout(function () {
+
+            if (isDragging) return;
+
+            if (slidePosition === 0) {
+                slidePosition = totalPhotos;
+            } else if (slidePosition === totalPhotos + 1) {
+                slidePosition = 1;
+            }
+
+            isMoving = false;
+
+            if (transitionTimer) {
+                clearTimeout(transitionTimer);
+                transitionTimer = null;
+            }
+
+            setPosition(false);
+
+        }, 100);
 
     });
 
