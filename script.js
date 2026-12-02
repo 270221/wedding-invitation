@@ -239,6 +239,7 @@ const galleryPhotos = [
     "image/gallery/12.png",
     "image/gallery/13.png",
     "image/gallery/14.png",
+    "image/gallery/22.png",
     "image/gallery/15.png",
     "image/gallery/16.png",
     "image/gallery/17.png",
