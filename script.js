@@ -230,8 +230,6 @@ document.addEventListener("DOMContentLoaded", function () {
 const galleryPhotos = [
     "image/gallery/01.png",
     "image/gallery/02.png",
-    "image/gallery/03.png",
-    "image/gallery/05.png",
     "image/gallery/07.png",
     "image/gallery/08.png",
     "image/gallery/09.png",
