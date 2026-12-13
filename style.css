@@ -832,6 +832,7 @@ body {
     pointer-events: none;
 }
 
+
 /* 좌우 버튼 */
 .gallery-prev,
 .gallery-next {
@@ -847,30 +848,48 @@ body {
     border: 0;
     border-radius: 0;
     background: transparent;
-    color: rgba(70, 62, 55, .78);
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: 24px;
-    font-weight: 300;
-    line-height: 1;
+    font-size: 0;
     cursor: pointer;
     transform: translateY(-50%);
     -webkit-tap-highlight-color: transparent;
     transition: opacity .2s ease;
-    text-shadow: 0 1px 8px rgba(255, 255, 255, .45);
 }
 
+/* 화살표 꺾쇠 모양 */
+.gallery-prev::before,
+.gallery-next::before {
+    content: "";
+    display: block;
+    width: 11px;
+    height: 11px;
+    border-top: 1.5px solid rgba(70, 62, 55, .85);
+    border-right: 1.5px solid rgba(70, 62, 55, .85);
+}
+
+/* 이전 화살표 */
 .gallery-prev {
     left: 8px;
 }
 
+.gallery-prev::before {
+    transform: rotate(-135deg);
+}
+
+/* 다음 화살표 */
 .gallery-next {
     right: 8px;
 }
 
+.gallery-next::before {
+    transform: rotate(45deg);
+}
+
+/* 클릭 효과 */
 .gallery-prev:active,
 .gallery-next:active {
     opacity: .4;
 }
+
 
 /* 사진 번호 */
 .gallery-controls {
