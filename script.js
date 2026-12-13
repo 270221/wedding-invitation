@@ -222,9 +222,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 
+
 /* =========================================
    7. WEDDING GALLERY
-   Slick Slider
+   Slick Slider + 모바일 스와이프 개선
 ========================================= */
 
 const galleryPhotos = [
@@ -253,12 +254,18 @@ const galleryPhotos = [
 document.addEventListener("DOMContentLoaded", function () {
 
     const galleryGrid = document.getElementById("galleryGrid");
+    const galleryViewport = document.getElementById("galleryViewport");
     const galleryCount = document.getElementById("galleryCount");
     const galleryPrev = document.getElementById("galleryPrev");
     const galleryNext = document.getElementById("galleryNext");
 
-    if (!galleryGrid || typeof jQuery === "undefined" || !jQuery.fn.slick) {
-        console.error("Slick Slider 또는 jQuery를 불러오지 못했습니다.");
+    if (
+        !galleryGrid ||
+        !galleryViewport ||
+        typeof jQuery === "undefined" ||
+        !jQuery.fn.slick
+    ) {
+        console.error("갤러리 또는 Slick Slider를 불러오지 못했습니다.");
         return;
     }
 
@@ -267,14 +274,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // 사진 번호 표시
     function updateGalleryCount(index) {
+
         if (!galleryCount) return;
 
         const current = String(index + 1).padStart(2, "0");
         const total = String(totalPhotos).padStart(2, "0");
+
         galleryCount.textContent = current + " / " + total;
     }
 
-    // 사진 요소 생성
+    // 사진 생성
     galleryPhotos.forEach(function (src, index) {
 
         const slide = document.createElement("div");
@@ -300,36 +309,42 @@ document.addEventListener("DOMContentLoaded", function () {
         galleryGrid.appendChild(slide);
     });
 
-    // 슬라이드 번호 변경 시 업데이트
-    $gallery.on("afterChange", function (event, slick, currentSlide) {
-        updateGalleryCount(currentSlide);
-    });
-
     // Slick 초기화
     $gallery.slick({
+
         slidesToShow: 1,
         slidesToScroll: 1,
+
         infinite: true,
-        swipe: true,
-        swipeToSlide: true,
-        touchMove: true,
-        draggable: true,
-        touchThreshold: 7,
-        edgeFriction: 0.18,
-        speed: 400,
-        cssEase: "cubic-bezier(0.22, 0.61, 0.36, 1)",
-        adaptiveHeight: true,
+
+        // 기본 터치 이벤트는 사용하지 않고 별도 제스처로 처리
+        swipe: false,
+        touchMove: false,
+        draggable: false,
+
         arrows: false,
         dots: false,
-        accessibility: true,
+
+        // 슬라이드 움직임
+        speed: 400,
+        cssEase: "cubic-bezier(0.22, 0.61, 0.36, 1)",
+
+        // 사진 높이 변화로 인한 화면 흔들림 방지
+        adaptiveHeight: false,
+
+        waitForAnimate: true,
         pauseOnFocus: false,
         pauseOnHover: false,
-        waitForAnimate: true,
         rows: 0,
         initialSlide: 0
     });
 
-    // 좌우 버튼 연결
+    // 슬라이드 변경 시 번호 업데이트
+    $gallery.on("afterChange", function (event, slick, currentSlide) {
+        updateGalleryCount(currentSlide);
+    });
+
+    // 좌우 버튼
     if (galleryPrev) {
         galleryPrev.addEventListener("click", function () {
             $gallery.slick("slickPrev");
@@ -342,17 +357,140 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 최초 사진 번호
+    // 모바일 터치 방향 판정
+    const swipeArea = galleryViewport.querySelector(".slick-list");
+
+    if (swipeArea) {
+
+        let startX = 0;
+        let startY = 0;
+
+        let moveX = 0;
+        let moveY = 0;
+
+        let touchAxis = null;
+        let isTouching = false;
+
+        const directionThreshold = 8;
+        const swipeThreshold = 40;
+
+        // 터치 시작
+        swipeArea.addEventListener("touchstart", function (e) {
+
+            if (e.touches.length !== 1) {
+                isTouching = false;
+                return;
+            }
+
+            const touch = e.touches[0];
+
+            startX = touch.clientX;
+            startY = touch.clientY;
+
+            moveX = 0;
+            moveY = 0;
+
+            touchAxis = null;
+            isTouching = true;
+
+        }, {
+            passive: true
+        });
+
+        // 터치 이동
+        swipeArea.addEventListener("touchmove", function (e) {
+
+            if (!isTouching || e.touches.length !== 1) return;
+
+            const touch = e.touches[0];
+
+            moveX = touch.clientX - startX;
+            moveY = touch.clientY - startY;
+
+            const absX = Math.abs(moveX);
+            const absY = Math.abs(moveY);
+
+            // 처음 움직이는 방향 판정
+            if (touchAxis === null) {
+
+                if (
+                    absX < directionThreshold &&
+                    absY < directionThreshold
+                ) {
+                    return;
+                }
+
+                if (absX > absY * 1.15) {
+                    touchAxis = "horizontal";
+                } else if (absY > absX * 1.15) {
+                    touchAxis = "vertical";
+                } else {
+                    return;
+                }
+            }
+
+            // 좌우 제스처일 때만 브라우저 기본 동작 방지
+            if (touchAxis === "horizontal") {
+                if (e.cancelable) {
+                    e.preventDefault();
+                }
+            }
+
+        }, {
+            passive: false
+        });
+
+        // 터치 종료
+        swipeArea.addEventListener("touchend", function () {
+
+            if (!isTouching) return;
+
+            isTouching = false;
+
+            // 좌우로 움직인 경우에만 슬라이드 이동
+            if (touchAxis === "horizontal") {
+
+                if (Math.abs(moveX) >= swipeThreshold) {
+
+                    if (moveX < 0) {
+                        $gallery.slick("slickNext");
+                    } else {
+                        $gallery.slick("slickPrev");
+                    }
+                }
+            }
+
+            touchAxis = null;
+
+        }, {
+            passive: true
+        });
+
+        // 터치 취소
+        swipeArea.addEventListener("touchcancel", function () {
+
+            isTouching = false;
+            touchAxis = null;
+
+        }, {
+            passive: true
+        });
+    }
+
+    // 최초 번호 표시
     updateGalleryCount(0);
 
-    // 이미지 로딩 후 높이 재계산
+    // 이미지 로딩 후 Slick 위치 재계산
     $gallery.find("img").on("load", function () {
+
         if ($gallery.hasClass("slick-initialized")) {
             $gallery.slick("setPosition");
         }
+
     });
 
 });
+
 
 
 
