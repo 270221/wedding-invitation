@@ -911,6 +911,28 @@ body {
 .gallery-grid .slick-slide:focus,
 .gallery-grid .slick-slide > div:focus { outline: none; }
 
+/* 가로형 사진 세로 중앙 정렬 */
+.gallery-grid .slick-slide,
+.gallery-grid .slick-slide > div,
+.gallery-grid .gallery-slide {
+    height: 100%;
+}
+
+.gallery-grid .gallery-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.gallery-grid .gallery-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center center;
+}
 /* ========================================================
    ACCOUNT & CONTACT AREA
 ======================================================== */
