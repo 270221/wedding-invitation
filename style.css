@@ -735,6 +735,7 @@ body {
 }
 
 
+
 /* ========================================================
    WEDDING GALLERY
    Slick Slider
@@ -748,7 +749,6 @@ body {
     background: #fbfaf7;
 }
 
-
 .gallery-viewport {
     position: relative;
     width: 100%;
@@ -756,14 +756,13 @@ body {
     margin: 0 auto;
     overflow: hidden;
     background: #fbfaf7;
-
-    /* 세로 스크롤은 허용하고 좌우 제스처는 JS에서 처리 */
     touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
 }
 
+/* 갤러리 사진 영역 */
 .gallery-grid {
     display: block;
     width: 100%;
@@ -772,113 +771,68 @@ body {
 
 .gallery-grid .slick-list {
     width: 100%;
+    aspect-ratio: 2 / 3;
     overflow: hidden;
     touch-action: pan-y;
 }
 
 .gallery-grid .slick-track {
-    /* flex 제거: Slick 기본 슬라이드 배치 사용 */
-    display: block;
+    height: 100% !important;
 }
 
 .gallery-grid .slick-slide {
-    height: auto;
+    height: 100%;
     outline: none;
 }
 
 .gallery-grid .slick-slide > div {
     width: 100%;
-}
-
-.gallery-item {
-    display: block;
-    width: 100%;
-    height: auto;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    border: 0;
-    outline: none;
-    background: #fbfaf7;
-    -webkit-appearance: none;
-    appearance: none;
-}
-
-.gallery-item img {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-width: 100%;
-    object-fit: contain;
-    object-position: center;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-user-drag: none;
-    pointer-events: none;
-}
-
-
-.gallery-grid .slick-slide {
-    height: auto;
-    outline: none;
-}
-
-.gallery-grid .slick-slide > div {
-    width: 100%;
-}
-
-/* 가로형 사진 세로 중앙 정렬 */
-.gallery-grid .slick-slide,
-.gallery-grid .slick-slide > div,
-.gallery-grid .gallery-slide {
     height: 100%;
 }
 
-.gallery-grid .gallery-item {
+/* 개별 사진 영역 */
+.gallery-slide {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* 사진 버튼 */
+.gallery-item {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
     height: 100%;
-}
-
-.gallery-grid .gallery-item img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: center center;
-}
-
-.gallery-item {
-    display: block;
-    width: 100%;
-    height: auto;
-    min-height: 0;
     margin: 0;
     padding: 0;
-    overflow: hidden;
     border: 0;
     outline: none;
     background: #fbfaf7;
+    overflow: hidden;
     -webkit-appearance: none;
     appearance: none;
 }
 
+/* 사진 자체 */
 .gallery-item img {
     display: block;
-    width: 100%;
+    width: auto;
     height: auto;
     max-width: 100%;
+    max-height: 100%;
     object-fit: contain;
-    object-position: center;
+    object-position: center center;
     user-select: none;
     -webkit-user-select: none;
     -webkit-user-drag: none;
     pointer-events: none;
 }
 
+/* 좌우 버튼 */
 .gallery-prev,
 .gallery-next {
     position: absolute;
@@ -905,12 +859,20 @@ body {
     text-shadow: 0 1px 8px rgba(255, 255, 255, .45);
 }
 
-.gallery-prev { left: 8px; }
-.gallery-next { right: 8px; }
+.gallery-prev {
+    left: 8px;
+}
+
+.gallery-next {
+    right: 8px;
+}
 
 .gallery-prev:active,
-.gallery-next:active { opacity: .4; }
+.gallery-next:active {
+    opacity: .4;
+}
 
+/* 사진 번호 */
 .gallery-controls {
     display: flex;
     align-items: center;
@@ -932,7 +894,10 @@ body {
 }
 
 .gallery-grid .slick-slide:focus,
-.gallery-grid .slick-slide > div:focus { outline: none; }
+.gallery-grid .slick-slide > div:focus {
+    outline: none;
+}
+
 
 /* ========================================================
    ACCOUNT & CONTACT AREA
