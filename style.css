@@ -258,248 +258,471 @@ body {
     width: auto;
     height: auto;
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
+    will-change: transform, opacity;
 }
 
-.married-motion-stage .motion-were {
-    width: 32%;
-    left: 8%;
-    top: 10%;
+/* 애니메이션 시작 전 완전히 숨김 */
+
+.married-motion-stage:not(.is-visible) .motion-item {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    animation: none !important;
 }
 
-.married-motion-stage .motion-getting {
-    width: 40%;
+
+/* 이미지 위치 */
+
+.motion-were {
+    left: 11%;
+    top: 11%;
+}
+
+.motion-getting {
+    left: 34%;
+    top: 9%;
+}
+
+.motion-married {
     right: 8%;
     top: 10%;
 }
 
-.married-motion-stage .motion-married {
-    width: 55%;
-    left: 50%;
-    top: 38%;
-    transform: translateX(-50%);
+.motion-heart {
+    right: 8%;
+    top: -10px;
+    transform-origin: center;
 }
 
-.married-motion-stage .motion-heart {
-    width: 12%;
-    left: 50%;
-    top: 70%;
-    transform: translateX(-50%);
-}
-
-.married-motion-stage .motion-couple {
-    width: 65%;
+.motion-couple {
     left: 50%;
     bottom: 0;
     transform: translateX(-50%);
+    transform-origin: center bottom;
 }
 
-.married-motion-stage.is-visible .motion-item {
-    opacity: 1;
-}
+
+/* 순차 등장 */
 
 .married-motion-stage.is-visible .motion-were {
-    animation: motionWere .5s steps(2, end) forwards;
+    animation: stepUpLeft 1s steps(1, end) 0.1s both;
 }
 
 .married-motion-stage.is-visible .motion-getting {
-    animation: motionGetting .5s steps(2, end) .35s forwards;
+    animation: stepUpRight 1s steps(1, end) 0.45s both;
 }
 
 .married-motion-stage.is-visible .motion-married {
-    animation: motionMarried .5s steps(2, end) .7s forwards;
+    animation: stepUpLeft 1s steps(1, end) 0.8s both;
 }
 
 .married-motion-stage.is-visible .motion-heart {
-    animation: motionHeart .5s steps(2, end) 1s forwards;
+    animation:
+        heartAppearTogether 1s steps(1, end) 0.8s both,
+        heartWiggle 1.5s ease-in-out 1.8s infinite;
 }
 
 .married-motion-stage.is-visible .motion-couple {
-    animation: motionCouple .7s steps(3, end) 1.3s forwards;
+    animation: coupleStepUp 1s steps(1, end) 1.5s both;
+    width: 250px;
 }
 
-@keyframes motionWere {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+
+/* 텍스트 계단식 모션 */
+
+@keyframes stepUpLeft {
+    0% {
+        opacity: 0;
+        visibility: visible;
+        transform: translate(0, 40px) rotate(0);
+    }
+
+    20% {
+        opacity: 1;
+        transform: translate(-9px, 40px) rotate(-7deg);
+    }
+
+    40% {
+        transform: translate(-9px, 28px) rotate(-7deg);
+    }
+
+    60% {
+        transform: translate(8px, 28px) rotate(7deg);
+    }
+
+    80% {
+        transform: translate(8px, 13px) rotate(7deg);
+    }
+
+    100% {
+        opacity: 1;
+        visibility: visible;
+        transform: translate(0, 0) rotate(0);
+    }
 }
 
-@keyframes motionGetting {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+@keyframes stepUpRight {
+    0% {
+        opacity: 0;
+        visibility: visible;
+        transform: translate(0, 40px) rotate(0);
+    }
+
+    20% {
+        opacity: 1;
+        transform: translate(9px, 40px) rotate(7deg);
+    }
+
+    40% {
+        transform: translate(9px, 28px) rotate(7deg);
+    }
+
+    60% {
+        transform: translate(-8px, 28px) rotate(-7deg);
+    }
+
+    80% {
+        transform: translate(-8px, 13px) rotate(-7deg);
+    }
+
+    100% {
+        opacity: 1;
+        visibility: visible;
+        transform: translate(0, 0) rotate(0);
+    }
 }
 
-@keyframes motionMarried {
-    from { opacity: 0; transform: translate(-50%, 8px); }
-    to { opacity: 1; transform: translate(-50%, 0); }
+@keyframes heartAppearTogether {
+    0% {
+        opacity: 0;
+        visibility: visible;
+        transform: translate(0, 40px) rotate(0);
+    }
+
+    20% {
+        opacity: 1;
+        transform: translate(-7px, 40px) rotate(-7deg);
+    }
+
+    40% {
+        transform: translate(-7px, 28px) rotate(-7deg);
+    }
+
+    60% {
+        transform: translate(7px, 28px) rotate(7deg);
+    }
+
+    80% {
+        transform: translate(7px, 13px) rotate(7deg);
+    }
+
+    100% {
+        opacity: 1;
+        visibility: visible;
+        transform: translate(0, 0) rotate(0);
+    }
 }
 
-@keyframes motionHeart {
-    from { opacity: 0; transform: translate(-50%, 5px); }
-    to { opacity: 1; transform: translate(-50%, 0); }
+@keyframes heartWiggle {
+    0%, 100% {
+        rotate: -10deg;
+    }
+
+    50% {
+        rotate: 10deg;
+    }
 }
 
-@keyframes motionCouple {
-    from { opacity: 0; transform: translate(-50%, 8px); }
-    to { opacity: 1; transform: translate(-50%, 0); }
+
+/* 인물 계단식 등장 */
+
+@keyframes coupleStepUp {
+    0% {
+        opacity: 0;
+        visibility: visible;
+        transform: translate(-50%, 50px);
+    }
+
+    20% {
+        opacity: 1;
+        transform: translate(calc(-50% - 8px), 50px) rotate(-2deg);
+    }
+
+    40% {
+        transform: translate(calc(-50% - 8px), 35px) rotate(-2deg);
+    }
+
+    60% {
+        transform: translate(calc(-50% + 7px), 35px) rotate(2deg);
+    }
+
+    80% {
+        transform: translate(calc(-50% + 7px), 15px) rotate(2deg);
+    }
+
+    100% {
+        opacity: 1;
+        visibility: visible;
+        transform: translate(-50%, 0) rotate(0);
+    }
+}
+
+
+/* 모션 최소화 */
+
+@media (prefers-reduced-motion: reduce) {
+    .married-motion-stage.is-visible .motion-item {
+        animation: none !important;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        rotate: 0deg;
+    }
 }
 
 
 /* ========================================================
-   INVITATION DETAILS
+   CALENDAR
 ======================================================== */
 
-.invitation-details {
+.calendar-card {
+    background: #FFFFFF;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(228, 221, 209, 0.4);
+    padding: 35px 31px;
+}
+
+/* 달력 전체 영역 */
+
+.calendar-scene {
+    position: relative;
     width: 100%;
-    padding: 60px 25px;
-    background: #fbfaf7;
-    text-align: center;
-}
-
-.invitation-details h3 {
-    margin-bottom: 25px;
-    font-size: 17px;
-    font-weight: 400;
-    letter-spacing: 1px;
-    color: #333333;
-}
-
-.invitation-details p {
-    font-size: 14px;
-    line-height: 1.9;
-    color: #666666;
-    word-break: keep-all;
-}
-
-
-/* ========================================================
-   WEDDING DATE AREA
-======================================================== */
-
-.wedding-date-section {
-    width: 100%;
-    padding: 60px 20px;
-    background: #fbfaf7;
-    text-align: center;
-}
-
-.wedding-date-title {
-    margin-bottom: 20px;
-    color: #333333;
-    font-size: 17px;
-    font-weight: 400;
-    letter-spacing: 1px;
-}
-
-.wedding-date {
-    color: #625d58;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 18px;
-    letter-spacing: 1px;
-}
-
-.dday-count {
-    margin-top: 20px;
-    color: #b63334;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 22px;
-    letter-spacing: 2px;
-}
-
-
-/* ========================================================
-   LOCATION AREA
-======================================================== */
-
-.location-section {
-    width: 100%;
-    padding: 60px 20px;
-    background: #fbfaf7;
-    text-align: center;
-}
-
-.location-title {
-    margin-bottom: 20px;
-    font-size: 17px;
-    font-weight: 400;
-    letter-spacing: 1px;
-    color: #333333;
-}
-
-.location-name {
-    margin-bottom: 8px;
-    color: #333333;
-    font-size: 15px;
-}
-
-.location-address {
-    color: #777777;
-    font-size: 13px;
-    line-height: 1.7;
-}
-
-.location-map {
-    width: 100%;
-    margin-top: 25px;
+    max-width: 420px;
+    margin: 40px 0;
+    aspect-ratio: 362 / 557;
     overflow: hidden;
 }
 
-.location-map iframe {
-    display: block;
+/* 달력 배경 */
+
+.calendar-bg {
+    position: absolute;
     width: 100%;
-    border: 0;
+    height: 100%;
+    top: 0;
+    left: 0;
+    object-fit: fill;
+}
+
+.save-date-text {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    top: 62.5%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    text-align: center;
+    font-family: 'Amatic SC', cursive;
+    font-size: clamp(13px, 6vw, 25px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #684653;
+    white-space: nowrap;
+}
+
+
+/* 스티커 공통 */
+
+.calendar-sticker {
+    position: absolute;
+    height: auto;
+    z-index: 2;
+    transform-origin: center center;
+    animation: sticker-rock 1.2s steps(2, end) infinite;
+    will-change: transform;
+}
+
+/* 상단 하트 */
+
+.sticker-top-heart {
+    left: 39%;
+    top: 44%;
+    animation-delay: 0s;
+}
+
+/* 상단 커플 */
+
+.sticker-top-couple {
+    left: 56%;
+    top: 41%;
+    animation-delay: 0.25s;
+}
+
+/* 왼쪽 하트 */
+
+.sticker-left-heart {
+    left: 20%;
+    top: 62%;
+    animation-delay: 0.45s;
+}
+
+/* 하단 커플 */
+
+.sticker-bottom-couple {
+    left: 39%;
+    top: 65%;
+    animation-delay: 0.15s;
+}
+
+/* 오른쪽 하트 */
+
+.sticker-right-heart {
+    left: 70%;
+    top: 64%;
+    animation-delay: 0.35s;
+}
+
+/* 좌우로 까딱까딱 */
+
+@keyframes sticker-rock {
+    0% {
+        transform: rotate(-7deg);
+    }
+
+    100% {
+        transform: rotate(7deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .calendar-sticker {
+        animation: none;
+    }
 }
 
 
 /* ========================================================
-   TRANSPORTATION AREA
+   WEDDING DATE NOTICE
 ======================================================== */
 
-.transport-section {
-    width: 100%;
-    padding: 45px 24px;
-    background: #fbfaf7;
+.wedding-dday-notice {
+    font-size: 12px;
+    color: #888888;
+    letter-spacing: 0.5px;
+    margin-top: 5px;
+    margin-bottom: 25px;
 }
 
-.transport-title {
-    margin-bottom: 20px;
-    text-align: center;
+.wedding-dday-notice strong {
+    color: #A95C5C;
+    font-weight: 600;
+}
+
+.wedding-time-notice {
     font-size: 17px;
+    color: #444444;
+    letter-spacing: 0.5px;
+    border-top: 1px solid #F3EDE4;
+    padding-top: 25px;
+}
+
+
+/* ========================================================
+   LOCATION
+======================================================== */
+
+.location-card {
+    width: calc(100% - 64px);
+    background: #FFFFFF;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(228, 221, 209, 0.4);
+    padding: 35px 12px;
+    text-align: center;
+    margin-bottom: 80px;
+}
+
+.hall-title {
+    font-size: 19px;
     font-weight: 400;
+    color: #222222;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+}
+
+.hall-address {
+    font-size: 13px;
+    font-weight: 300;
+    line-height: 1.8;
+    color: #666666;
+    margin-bottom: 25px;
+    text-decoration: none !important;
+}
+
+.hall-address .old-address {
+    font-size: 12px;
+    color: #999999;
+}
+
+.hall-address .copy-icon {
+    font-size: 11px;
+    cursor: pointer;
+    margin-left: 4px;
+    vertical-align: middle;
+    opacity: 0.6;
+}
+
+.btn-copy-address {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 6px;
+    margin-left: 6px;
+    font-size: 10px;
+    color: #777777;
+    border: 1px solid #E5E2DE;
+    border-radius: 4px;
+    cursor: pointer;
+    background-color: #FDFBF9;
+    transition: all 0.2s ease;
+    vertical-align: middle;
+    line-height: 1;
+}
+
+.btn-copy-address:active {
+    background-color: #F1EFEA;
     color: #333333;
 }
 
-.transport-item {
-    margin-bottom: 18px;
-    color: #666666;
-    font-size: 13px;
-    line-height: 1.8;
+.map-buttons {
+    display: flex;
+    gap: 10px;
+    margin: 0 auto 25px;
+    max-width: 75%;
 }
 
-.transport-item strong {
-    display: block;
-    margin-bottom: 5px;
-    color: #444444;
+.btn-map {
+    flex: 1;
+    height: 42px;
+    line-height: 40px;
+    text-decoration: none;
     font-size: 14px;
     font-weight: 400;
+    border-radius: 8px;
+    letter-spacing: 0.5px;
+    transition: all 0.2s ease;
 }
 
-
-/* ========================================================
-   PARKING AREA
-======================================================== */
-
-.parking-section {
-    width: 100%;
-    padding: 30px 24px 60px;
-    background: #fbfaf7;
+.btn-naver {
+    border: 1px solid #03C75A;
+    color: #03C75A;
+    background-color: #FFFFFF;
 }
 
-.parking-title {
-    margin-bottom: 15px;
-    text-align: center;
-    font-size: 16px;
-    font-weight: 400;
-    color: #333333;
+.btn-kakao {
+    border: 1px solid #E2B200;
+    color: #A38100;
+    background-color: #FFFFFF;
 }
 
 .parking-info {
@@ -525,6 +748,7 @@ body {
     background: #fbfaf7;
 }
 
+
 .gallery-viewport {
     position: relative;
     width: 100%;
@@ -532,13 +756,13 @@ body {
     margin: 0 auto;
     overflow: hidden;
     background: #fbfaf7;
+
+    /* 세로 스크롤은 허용하고 좌우 제스처는 JS에서 처리 */
     touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
 }
-
-/* 슬라이드 프레임: 모든 사진에 동일한 세로형 영역 적용 */
 
 .gallery-grid {
     display: block;
@@ -548,47 +772,28 @@ body {
 
 .gallery-grid .slick-list {
     width: 100%;
-    height: auto !important;
-    aspect-ratio: 2 / 3;
     overflow: hidden;
     touch-action: pan-y;
 }
 
 .gallery-grid .slick-track {
-    display: flex !important;
-    align-items: stretch;
-    height: 100% !important;
+    /* flex 제거: Slick 기본 슬라이드 배치 사용 */
+    display: block;
 }
 
 .gallery-grid .slick-slide {
-    float: none !important;
-    display: flex !important;
-    align-items: stretch;
-    height: 100%;
+    height: auto;
     outline: none;
 }
 
 .gallery-grid .slick-slide > div {
-    display: flex;
     width: 100%;
-    height: 100%;
-}
-
-.gallery-slide {
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
 }
 
 .gallery-item {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: block;
     width: 100%;
-    height: 100%;
+    height: auto;
     min-height: 0;
     margin: 0;
     padding: 0;
@@ -603,18 +808,76 @@ body {
 .gallery-item img {
     display: block;
     width: 100%;
-    height: 100%;
+    height: auto;
     max-width: 100%;
-    max-height: 100%;
     object-fit: contain;
-    object-position: center center;
+    object-position: center;
     user-select: none;
     -webkit-user-select: none;
     -webkit-user-drag: none;
     pointer-events: none;
 }
 
-/* 좌우 버튼 */
+
+.gallery-grid .slick-slide {
+    height: auto;
+    outline: none;
+}
+
+.gallery-grid .slick-slide > div {
+    width: 100%;
+}
+
+/* 가로형 사진 세로 중앙 정렬 */
+.gallery-grid .slick-slide,
+.gallery-grid .slick-slide > div,
+.gallery-grid .gallery-slide {
+    height: 100%;
+}
+
+.gallery-grid .gallery-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.gallery-grid .gallery-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center center;
+}
+
+.gallery-item {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    outline: none;
+    background: #fbfaf7;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.gallery-item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: center;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+}
 
 .gallery-prev,
 .gallery-next {
@@ -642,20 +905,11 @@ body {
     text-shadow: 0 1px 8px rgba(255, 255, 255, .45);
 }
 
-.gallery-prev {
-    left: 8px;
-}
-
-.gallery-next {
-    right: 8px;
-}
+.gallery-prev { left: 8px; }
+.gallery-next { right: 8px; }
 
 .gallery-prev:active,
-.gallery-next:active {
-    opacity: .4;
-}
-
-/* 사진 번호 */
+.gallery-next:active { opacity: .4; }
 
 .gallery-controls {
     display: flex;
@@ -678,10 +932,7 @@ body {
 }
 
 .gallery-grid .slick-slide:focus,
-.gallery-grid .slick-slide > div:focus {
-    outline: none;
-}
-
+.gallery-grid .slick-slide > div:focus { outline: none; }
 
 /* ========================================================
    ACCOUNT & CONTACT AREA
@@ -704,140 +955,182 @@ body {
 }
 
 .account-subtitle {
-    font-size: 12px;
+    font-size: 12.5px;
+    font-weight: 300;
     line-height: 1.8;
-    color: #888888;
-    margin-bottom: 35px;
+    color: #777777;
+    margin-bottom: 40px;
 }
 
 .accordion-container {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
     width: 100%;
-    max-width: 360px;
-    margin: 0 auto;
-    text-align: left;
 }
 
 .accordion-card {
-    border-top: 1px solid #e8e2d9;
+    background: #FFFFFF;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(228, 221, 209, 0.35);
+    overflow: hidden;
+    text-align: left;
 }
 
-.accordion-card:last-child {
-    border-bottom: 1px solid #e8e2d9;
-}
+/* 드롭다운 헤더 버튼 */
 
 .accordion-header {
+    width: 100%;
+    padding: 18px 20px;
+    background: #FFFFFF;
+    border: none;
+    font-family: 'Gowun Batang', serif;
+    font-size: 14px;
+    color: #444444;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    width: 100%;
-    padding: 20px 5px;
-    border: 0;
-    background: transparent;
-    color: #555555;
-    font-family: 'Gowun Batang', serif;
-    font-size: 14px;
-    text-align: left;
     cursor: pointer;
+    outline: none;
+    transition: background-color 0.2s ease;
+}
+
+.accordion-header:active {
+    background-color: #FDFBF9;
 }
 
 .accordion-header .arrow-icon {
+    font-size: 12px;
     color: #999999;
-    font-size: 14px;
-    transition: transform .3s ease;
+    transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-.accordion-card.is-active .arrow-icon {
+/* 열렸을 때 화살표 회전 */
+
+.accordion-card.is-active .accordion-header .arrow-icon {
     transform: rotate(180deg);
 }
+
+/* 드롭다운 본문 */
 
 .accordion-content {
     max-height: 0;
     overflow: hidden;
-    transition: max-height .35s ease;
+    transition: max-height 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    background-color: #FAFAFA;
+    border-top: 0 solid #F5F2EC;
+}
+
+.accordion-card.is-active .accordion-content {
+    border-top-width: 1px;
 }
 
 .info-list {
-    padding: 0 5px 20px;
+    padding: 8px 20px 20px 20px;
 }
 
 .info-item {
-    padding: 15px 0;
-    border-top: 1px solid #f0ece6;
+    padding: 16px 0;
+    border-bottom: 1px solid #EEEEEE;
 }
+
+.info-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+/* 이름 & 연락처 라인 */
 
 .person-row {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 
 .person-row .role {
-    color: #999999;
     font-size: 12px;
+    color: #888888;
+    min-width: 75px;
 }
 
 .person-row .name {
-    color: #444444;
-    font-size: 14px;
+    font-size: 14.5px;
+    color: #222222;
     font-weight: 400;
 }
 
+/* 전화 걸기 버튼 */
+
 .btn-call {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 25px;
-    height: 25px;
     margin-left: auto;
-    border-radius: 50%;
-    background: #f3eee7;
-    color: #8b7d6d;
-    font-size: 12px;
+    font-size: 11.5px;
+    color: #6B7A6B;
     text-decoration: none;
+    border: 1px solid #D6DDD6;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: #FFFFFF;
+    transition: all 0.2s ease;
 }
+
+.btn-call:active {
+    background: #6B7A6B;
+    color: #FFFFFF;
+}
+
+/* 계좌번호 박스 */
 
 .account-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 14px;
-    border-radius: 4px;
-    background: #f7f4ef;
-    color: #666666;
-    font-size: 12px;
+    background: #F1EFEA;
+    padding: 10px 14px;
+    border-radius: 6px;
     cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.account-row:active {
+    background: #E5E2DB;
+}
+
+.bank-info {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    color: #555555;
+    letter-spacing: 0.3px;
 }
 
 .btn-copy {
-    color: #a28b70;
     font-size: 11px;
+    color: #888888;
+    border-left: 1px solid #D1CFC9;
+    padding-left: 10px;
 }
 
 
-/* ========================================================
-   TOAST MESSAGE
-======================================================== */
+/* 토스트 알림 */
 
-#toastMessage {
+.toast-popup {
     position: fixed;
+    bottom: 40px;
     left: 50%;
-    bottom: 35px;
-    z-index: 9999;
-    padding: 12px 22px;
+    transform: translate(-50%, 20px);
+    background: rgba(40, 40, 40, 0.88);
+    color: #FFFFFF;
+    padding: 12px 24px;
     border-radius: 30px;
-    background: rgba(50, 45, 40, .88);
-    color: #ffffff;
-    font-family: 'Gowun Batang', serif;
-    font-size: 12px;
+    font-size: 12.5px;
+    z-index: 10000;
     opacity: 0;
     visibility: hidden;
-    transform: translate(-50%, 10px);
-    transition: all .3s ease;
+    transition: opacity 0.3s, transform 0.3s, visibility 0.3s;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
     white-space: nowrap;
 }
 
-#toastMessage.show {
+.toast-popup.show {
     opacity: 1;
     visibility: visible;
     transform: translate(-50%, 0);
@@ -845,69 +1138,163 @@ body {
 
 
 /* ========================================================
-   FOOTER AREA
+   FOOTER
 ======================================================== */
 
-.footer {
-    width: 100%;
-    padding: 50px 20px 40px;
-    background: #f5f1eb;
-    text-align: center;
+.footer-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
 }
 
-.footer-ending-message {
-    opacity: 0;
-    transform: translateY(25px);
-    transition: opacity .8s ease, transform .8s ease;
+.footer-date {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 11px;
+    font-weight: 300;
+    color: #888888 !important;
+    letter-spacing: 3px;
 }
 
-.footer-ending-message.is-visible {
-    opacity: 1;
-    transform: translateY(0);
+.footer-title {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 10px;
+    font-weight: 400;
+    color: #666666 !important;
+    letter-spacing: 2px;
 }
 
-.footer-ending-message p {
-    color: #766c62;
-    font-size: 13px;
-    line-height: 1.9;
-    letter-spacing: -.3px;
+.footer-copyright {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 10px;
+    font-weight: 300;
+    color: #555555 !important;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
 }
 
-.footer-ending-message .signature {
-    margin-top: 20px;
-    color: #a18b73;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 14px;
-    letter-spacing: 1px;
+.footer-copyright .designer-tag {
+    font-weight: 500;
+    color: #CCCCCC !important;
+    letter-spacing: 0.8px;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.1);
 }
 
 
 /* ========================================================
-   RESPONSIVE
+   MODAL NAVIGATION
 ======================================================== */
 
-@media screen and (min-width: 421px) {
-
-    .mobile-container {
-        box-shadow: 0 0 30px rgba(0, 0, 0, .06);
-    }
-
-    .wedding-gallery,
-    .gallery-viewport {
-        max-width: 420px;
-    }
-
+.modal-nav:active {
+    color: #ffffff;
 }
 
-@media screen and (max-width: 420px) {
+.prev-btn {
+    left: 0;
+}
 
-    .mobile-container {
-        width: 100%;
+.next-btn {
+    right: 0;
+}
+
+
+/* ========================================================
+   WEDDING CREDIT / FOOTER IMAGE
+======================================================== */
+
+.wedding-cradit {
+    position: relative;
+    width: 100%;
+    height: 585px;
+    min-height: 585px;
+    overflow: hidden;
+    isolation: isolate;
+    box-sizing: border-box;
+    color: #fff;
+    background-color: #211a17;
+    background-image: url("image/wedding-footer-img.png");
+    background-size: cover;
+    background-position: 78% center;
+    background-repeat: no-repeat;
+}
+
+/* 배경 음영 */
+
+.wedding-cradit::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.22),
+        rgba(0, 0, 0, 0.12) 45%,
+        rgba(0, 0, 0, 0.42)
+    );
+}
+
+
+/* 마지막 감사 인사 */
+
+.wedding-cradit .footer-ending-message {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    bottom: 66%;
+    width: 100%;
+    margin: 0;
+    color: #fff;
+    font-family: 'Gowun Batang', serif;
+    font-size: 13px;
+    line-height: 1.7;
+    letter-spacing: -0.3px;
+    text-align: center;
+    word-break: keep-all;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(22px);
+    filter: blur(3px);
+    transition:
+        opacity 1s ease,
+        transform 1s ease,
+        filter 1s ease,
+        visibility 0s linear 1s;
+}
+
+/* 스크롤 도달 시 등장 */
+
+.wedding-cradit .footer-ending-message.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    filter: blur(0);
+    transition:
+        opacity 1s ease,
+        transform 1s ease,
+        filter 1s ease,
+        visibility 0s;
+}
+
+
+/* PC 화면 */
+
+@media (min-width: 768px) {
+    .wedding-cradit .footer-ending-message {
+        left: 40px;
+        bottom: 18%;
+        width: 440px;
+        font-size: 13px;
     }
+}
 
-    .wedding-gallery,
-    .gallery-viewport {
-        width: 100%;
-    }
 
+/* ========================================================
+   ETC
+======================================================== */
+
+#el6qNwEcz4O1 {
+    position: relative;
+    top: -59px;
+    filter: brightness(0);
 }
