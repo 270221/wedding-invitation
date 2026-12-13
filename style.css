@@ -748,6 +748,7 @@ body {
     background: #fbfaf7;
 }
 
+
 .gallery-viewport {
     position: relative;
     width: 100%;
@@ -755,7 +756,9 @@ body {
     margin: 0 auto;
     overflow: hidden;
     background: #fbfaf7;
-    touch-action: pan-y pinch-zoom;
+
+    /* 세로 스크롤은 허용하고 좌우 제스처는 JS에서 처리 */
+    touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
@@ -770,12 +773,51 @@ body {
 .gallery-grid .slick-list {
     width: 100%;
     overflow: hidden;
+    touch-action: pan-y;
 }
 
 .gallery-grid .slick-track {
-    display: flex;
-    align-items: flex-start;
+    /* flex 제거: Slick 기본 슬라이드 배치 사용 */
+    display: block;
 }
+
+.gallery-grid .slick-slide {
+    height: auto;
+    outline: none;
+}
+
+.gallery-grid .slick-slide > div {
+    width: 100%;
+}
+
+.gallery-item {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    outline: none;
+    background: #fbfaf7;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.gallery-item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: center;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+}
+
 
 .gallery-grid .slick-slide {
     height: auto;
